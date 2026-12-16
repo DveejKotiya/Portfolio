@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomTheme } from '../../data/themes';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
@@ -10,6 +11,32 @@ interface IronManRobotBayProps {
   hoveredTarget: InteractiveTarget | null;
   onHoverChange: (target: InteractiveTarget | null) => void;
   onActivate: (target: InteractiveTarget) => void;
+}
+
+function ArmorPanel({
+  position,
+  size,
+  color,
+  radius = 0.012,
+}: {
+  position: [number, number, number];
+  size: [number, number, number];
+  color: string;
+  radius?: number;
+}) {
+  return (
+    <RoundedBox
+      position={position}
+      args={size}
+      radius={radius}
+      smoothness={3}
+      bevelSegments={2}
+      castShadow
+      receiveShadow
+    >
+      <meshPhysicalMaterial color={color} metalness={0.76} roughness={0.28} clearcoat={0.7} clearcoatRoughness={0.22} />
+    </RoundedBox>
+  );
 }
 
 export function IronManRobotBay({
@@ -27,6 +54,22 @@ export function IronManRobotBay({
   const rightArmRef = useRef<THREE.Group>(null);
   const scanRingRef = useRef<THREE.Mesh>(null);
   const chestCoreRef = useRef<THREE.MeshStandardMaterial>(null);
+  const faceplateShape = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.073, 0.037);
+    shape.lineTo(-0.062, 0.071);
+    shape.lineTo(-0.032, 0.087);
+    shape.lineTo(0.032, 0.087);
+    shape.lineTo(0.062, 0.071);
+    shape.lineTo(0.073, 0.037);
+    shape.lineTo(0.057, -0.041);
+    shape.lineTo(0.035, -0.074);
+    shape.lineTo(0, -0.089);
+    shape.lineTo(-0.035, -0.074);
+    shape.lineTo(-0.057, -0.041);
+    shape.closePath();
+    return shape;
+  }, []);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -202,6 +245,10 @@ export function IronManRobotBay({
           <sphereGeometry args={[0.2, 24, 16]} />
           <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.23} />
         </mesh>
+        {/* Raised, beveled breastplate panels catch the bay lighting like formed metal. */}
+        <ArmorPanel position={[-0.125, 1.29, 0.147]} size={[0.105, 0.18, 0.035]} color="#a9141c" radius={0.035} />
+        <ArmorPanel position={[0.125, 1.29, 0.147]} size={[0.105, 0.18, 0.035]} color="#8d1018" radius={0.035} />
+        <ArmorPanel position={[0, 1.105, 0.133]} size={[0.25, 0.055, 0.04]} color="#781018" radius={0.02} />
         {[-1, 1].map((side) => (
           <mesh key={side} position={[side * 0.105, 1.31, 0.139]} rotation={[0, 0, side * -0.12]} castShadow>
             <sphereGeometry args={[0.105, 18, 12]} />
@@ -349,23 +396,33 @@ export function IronManRobotBay({
         <group ref={headRef} position={[0, 1.56, 0]}>
           <mesh scale={[0.94, 1.08, 0.92]} castShadow>
             <sphereGeometry args={[0.105, 24, 18]} />
-            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
+            <meshPhysicalMaterial color={armorRed} metalness={0.88} roughness={0.24} clearcoat={0.82} clearcoatRoughness={0.18} />
           </mesh>
-          <mesh position={[0, -0.015, 0.086]} scale={[0.76, 0.68, 0.38]} castShadow>
-            <sphereGeometry args={[0.105, 24, 16]} />
-            <meshStandardMaterial color={armorGold} metalness={0.9} roughness={0.2} />
+          {/* Angular faceplate with a real raised edge and cheek/jaw silhouette. */}
+          <mesh position={[0, -0.003, 0.073]} castShadow>
+            <extrudeGeometry args={[faceplateShape, { depth: 0.019, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 2 }]} />
+            <meshPhysicalMaterial color={armorGold} metalness={0.86} roughness={0.24} clearcoat={0.78} clearcoatRoughness={0.19} />
           </mesh>
-          <mesh position={[0, -0.074, 0.104]} castShadow>
-            <boxGeometry args={[0.068, 0.018, 0.018]} />
-            <meshStandardMaterial color="#8e1118" metalness={0.88} roughness={0.2} />
+          <mesh position={[0, -0.073, 0.098]} castShadow>
+            <boxGeometry args={[0.055, 0.018, 0.014]} />
+            <meshPhysicalMaterial color="#9f1019" metalness={0.84} roughness={0.26} clearcoat={0.7} />
           </mesh>
-          {/* Glowing Eyes */}
-          <mesh position={[-0.035, 0.018, 0.112]} rotation={[0, 0, 0.12]}>
-            <boxGeometry args={[0.042, 0.009, 0.004]} />
+          {/* Recessed dark eye sockets make the luminous lenses read as glass. */}
+          <mesh position={[-0.034, 0.021, 0.101]} rotation={[0, 0, 0.12]}>
+            <boxGeometry args={[0.049, 0.018, 0.004]} />
+            <meshStandardMaterial color="#301619" metalness={0.5} roughness={0.28} />
+          </mesh>
+          <mesh position={[0.034, 0.021, 0.101]} rotation={[0, 0, -0.12]}>
+            <boxGeometry args={[0.049, 0.018, 0.004]} />
+            <meshStandardMaterial color="#301619" metalness={0.5} roughness={0.28} />
+          </mesh>
+          {/* Glowing glass eye lenses */}
+          <mesh position={[-0.034, 0.021, 0.104]} rotation={[0, 0, 0.12]}>
+            <boxGeometry args={[0.039, 0.006, 0.003]} />
             <meshStandardMaterial color="#f4fbff" emissive="#a9e8ff" emissiveIntensity={3.3} />
           </mesh>
-          <mesh position={[0.035, 0.018, 0.112]} rotation={[0, 0, -0.12]}>
-            <boxGeometry args={[0.042, 0.009, 0.004]} />
+          <mesh position={[0.034, 0.021, 0.104]} rotation={[0, 0, -0.12]}>
+            <boxGeometry args={[0.039, 0.006, 0.003]} />
             <meshStandardMaterial color="#f4fbff" emissive="#a9e8ff" emissiveIntensity={3.3} />
           </mesh>
         </group>
