@@ -44,8 +44,8 @@ export function IronManRobotBay({
 
     // Articulated arm repulsor idle poise
     if (leftArmRef.current) {
-      // Match the raised-palm repulsor pose from the reference suit.
-      leftArmRef.current.rotation.z = -2.02 + Math.sin(t * 1.1) * 0.018;
+      // Keep the left arm relaxed at the suit's side.
+      leftArmRef.current.rotation.z = 0.14 + Math.sin(t * 1.1) * 0.018;
       leftArmRef.current.rotation.x = -0.12 + Math.cos(t * 0.9) * 0.025;
     }
     if (rightArmRef.current) {
@@ -242,7 +242,7 @@ export function IronManRobotBay({
         </group>
 
         {/* Articulated Left Arm + Palm Repulsor */}
-        <group ref={leftArmRef} position={[-0.27, 1.35, 0]} rotation={[0, 0, -2.02]}>
+        <group ref={leftArmRef} position={[-0.27, 1.35, 0]} rotation={[0, 0, 0.14]}>
           {/* Shoulder Pauldron */}
           <mesh position={[-0.005, 0.015, 0]} scale={[1.2, 0.82, 1.08]} castShadow>
             <sphereGeometry args={[0.095, 20, 16]} />
