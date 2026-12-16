@@ -109,13 +109,27 @@ export function RoomShell({
     []
   );
 
+  const floorTargetColors = useRef({
+    inner: new THREE.Color(theme.floorInner),
+    outer: new THREE.Color(theme.floorOuter),
+    accent: new THREE.Color(theme.rgbSecondary),
+    warm: new THREE.Color(theme.lampColor),
+  });
+
+  useEffect(() => {
+    floorTargetColors.current.inner.set(theme.floorInner);
+    floorTargetColors.current.outer.set(theme.floorOuter);
+    floorTargetColors.current.accent.set(theme.rgbSecondary);
+    floorTargetColors.current.warm.set(theme.lampColor);
+  }, [theme.floorInner, theme.floorOuter, theme.rgbSecondary, theme.lampColor]);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (floorShaderRef.current) {
-      floorShaderRef.current.uniforms.uInnerColor.value.lerp(new THREE.Color(theme.floorInner), 0.08);
-      floorShaderRef.current.uniforms.uOuterColor.value.lerp(new THREE.Color(theme.floorOuter), 0.08);
-      floorShaderRef.current.uniforms.uAccentColor.value.lerp(new THREE.Color(theme.rgbSecondary), 0.08);
-      floorShaderRef.current.uniforms.uWarmColor.value.lerp(new THREE.Color(theme.lampColor), 0.08);
+      floorShaderRef.current.uniforms.uInnerColor.value.lerp(floorTargetColors.current.inner, 0.08);
+      floorShaderRef.current.uniforms.uOuterColor.value.lerp(floorTargetColors.current.outer, 0.08);
+      floorShaderRef.current.uniforms.uAccentColor.value.lerp(floorTargetColors.current.accent, 0.08);
+      floorShaderRef.current.uniforms.uWarmColor.value.lerp(floorTargetColors.current.warm, 0.08);
       floorShaderRef.current.uniforms.uGlowStrength.value = lampOn ? 1.2 : 0.65;
     }
 

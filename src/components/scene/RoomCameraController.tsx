@@ -78,6 +78,8 @@ export function RoomCameraController({
   const forwardVec = useRef(new THREE.Vector3());
   const rightVec = useRef(new THREE.Vector3());
 
+  // Run before Drei's OrbitControls frame so camera transitions and touch
+  // gestures are applied once per frame instead of competing with controls.update().
   useFrame((_, rawDelta) => {
     const controls = controlsRef.current;
     if (!controls) return;
@@ -129,9 +131,7 @@ export function RoomCameraController({
         camera.position.z += dz;
       }
     }
-
-    controls.update();
-  });
+  }, -2);
 
   return (
     <OrbitControls

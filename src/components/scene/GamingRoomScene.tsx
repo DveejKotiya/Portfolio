@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
@@ -47,7 +47,9 @@ function AmbientDust({ primary, secondary }: { primary: string; secondary: strin
   useEffect(() => () => glowTex.dispose(), [glowTex]);
 
   const { positions, colors } = useMemo(() => {
-    const count = 140;
+    const lowPower = typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760);
+    const count = lowPower ? 64 : 140;
     const pos = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const c1 = new THREE.Color(primary);
@@ -120,13 +122,33 @@ export function GamingRoomScene({
   onHoverChange,
   onActivate,
 }: GamingRoomSceneProps) {
+  const [mobileQuality, setMobileQuality] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760)
+  );
+
+  useEffect(() => {
+    const coarsePointer = window.matchMedia('(pointer: coarse)');
+    const updateQuality = () => setMobileQuality(coarsePointer.matches || window.innerWidth <= 760);
+    coarsePointer.addEventListener('change', updateQuality);
+    window.addEventListener('resize', updateQuality, { passive: true });
+    window.addEventListener('orientationchange', updateQuality, { passive: true });
+    updateQuality();
+    return () => {
+      coarsePointer.removeEventListener('change', updateQuality);
+      window.removeEventListener('resize', updateQuality);
+      window.removeEventListener('orientationchange', updateQuality);
+    };
+  }, []);
+
   return (
     <Canvas
-      shadows
-      dpr={[1, 2]}
+      shadows={!mobileQuality}
+      dpr={mobileQuality ? 1 : [1, 1.5]}
       camera={{ fov: 38, near: 0.1, far: 60, position: [7.6, 5.1, 7.6] }}
       gl={{
-        antialias: true,
+        antialias: !mobileQuality,
+        powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
       }}
@@ -136,7 +158,7 @@ export function GamingRoomScene({
       <fog attach="fog" args={[theme.floorOuter, 12, 28]} />
 
       {/* Local Procedural Studio Reflections (zero external HDR fetches) */}
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={mobileQuality ? 64 : 128} frames={1}>
         <Lightformer
           form="rect"
           intensity={1.35}
@@ -172,7 +194,7 @@ export function GamingRoomScene({
         intensity={theme.sunIntensity}
         color={theme.sunColor}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={mobileQuality ? [512, 512] : [1536, 1536]}
         shadow-camera-near={1}
         shadow-camera-far={24}
         shadow-camera-left={-5.5}
@@ -236,12 +258,12 @@ export function GamingRoomScene({
 
       <ContactShadows
         position={[0, 0.004, 0]}
-        opacity={0.46}
-        scale={8.8}
-        blur={2.1}
+        opacity={mobileQuality ? 0.28 : 0.46}
+        scale={mobileQuality ? 7.2 : 8.8}
+        blur={mobileQuality ? 1.6 : 2.1}
         far={2.4}
         frames={1}
-        resolution={512}
+        resolution={mobileQuality ? 192 : 384}
         color="#030308"
       />
 
