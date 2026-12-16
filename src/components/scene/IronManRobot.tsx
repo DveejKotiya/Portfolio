@@ -190,7 +190,11 @@ export function IronManRobotBay({
             {/* Armored Boot */}
             <mesh position={[0, 0.045, 0.03]} castShadow>
               <boxGeometry args={[0.12, 0.09, 0.22]} />
-              <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
+              <meshPhysicalMaterial color={armorRed} metalness={0.82} roughness={0.27} clearcoat={0.62} clearcoatRoughness={0.2} />
+            </mesh>
+            <mesh position={[0, 0.012, 0.03]} castShadow>
+              <boxGeometry args={[0.125, 0.025, 0.225]} />
+              <meshStandardMaterial color="#20232b" metalness={0.62} roughness={0.48} />
             </mesh>
             {/* Red armored shin */}
             <mesh position={[0, 0.26, 0]} castShadow>
@@ -201,11 +205,13 @@ export function IronManRobotBay({
               <boxGeometry args={[0.018, 0.25, 0.012]} />
               <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
             </mesh>
+            <ArmorPanel position={[idx === 0 ? 0.012 : -0.012, 0.26, 0.056]} size={[0.082, 0.27, 0.026]} color={idx === 0 ? '#a5161d' : '#891219'} radius={0.026} />
             {/* Knee Joint */}
             <mesh position={[0, 0.46, 0.015]} castShadow>
               <sphereGeometry args={[0.064, 14, 14]} />
               <meshStandardMaterial color={innerAlloy} metalness={0.75} roughness={0.32} />
             </mesh>
+            <ArmorPanel position={[0, 0.46, 0.057]} size={[0.092, 0.084, 0.028]} color="#b01820" radius={0.03} />
             {/* Sculpted crimson thigh armor with gold side inlays */}
             <mesh position={[0, 0.65, 0]} castShadow>
               <cylinderGeometry args={[0.08, 0.066, 0.34, 14]} />
@@ -308,11 +314,16 @@ export function IronManRobotBay({
             <sphereGeometry args={[0.058, 18, 14]} />
             <meshStandardMaterial color={innerAlloy} metalness={0.8} roughness={0.3} />
           </mesh>
+          <mesh position={[0, -0.295, 0.015]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.052, 0.007, 8, 20]} />
+            <meshStandardMaterial color="#8d929b" metalness={0.88} roughness={0.24} />
+          </mesh>
           {/* Crimson Gauntlet Forearm */}
           <mesh position={[0, -0.4, 0.02]} rotation={[-0.12, 0, 0]} castShadow>
             <cylinderGeometry args={[0.058, 0.046, 0.26, 14]} />
-            <meshStandardMaterial color="#8f1118" metalness={0.88} roughness={0.22} />
+            <meshPhysicalMaterial color="#8f1118" metalness={0.84} roughness={0.28} clearcoat={0.68} clearcoatRoughness={0.2} />
           </mesh>
+          <ArmorPanel position={[0, -0.405, 0.063]} size={[0.078, 0.19, 0.025]} color="#a5161d" radius={0.026} />
           <mesh position={[0, -0.41, 0.066]} rotation={[0.12, 0, 0]} castShadow>
             <boxGeometry args={[0.07, 0.18, 0.012]} />
             <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
