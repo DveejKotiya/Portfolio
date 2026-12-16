@@ -44,8 +44,9 @@ export function IronManRobotBay({
 
     // Articulated arm repulsor idle poise
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.z = 0.14 + Math.sin(t * 1.4) * 0.03;
-      leftArmRef.current.rotation.x = -0.08 + Math.cos(t * 1.1) * 0.04;
+      // Match the raised-palm repulsor pose from the reference suit.
+      leftArmRef.current.rotation.z = -2.02 + Math.sin(t * 1.1) * 0.018;
+      leftArmRef.current.rotation.x = -0.12 + Math.cos(t * 0.9) * 0.025;
     }
     if (rightArmRef.current) {
       rightArmRef.current.rotation.z = -0.14 - Math.sin(t * 1.4) * 0.03;
@@ -65,9 +66,9 @@ export function IronManRobotBay({
     }
   });
 
-  const armorRed = '#a91b22';
-  const armorGold = '#e0a422';
-  const innerAlloy = '#1f232e';
+  const armorRed = '#9f1019';
+  const armorGold = '#d6ad58';
+  const innerAlloy = '#171a20';
   const arcColor = theme.rgbSecondary;
 
   return (
@@ -148,24 +149,28 @@ export function IronManRobotBay({
               <boxGeometry args={[0.12, 0.09, 0.22]} />
               <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
             </mesh>
-            {/* Shin Plate */}
+            {/* Red armored shin */}
             <mesh position={[0, 0.26, 0]} castShadow>
               <cylinderGeometry args={[0.068, 0.056, 0.36, 14]} />
               <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
+            </mesh>
+            <mesh position={[idx === 0 ? -0.035 : 0.035, 0.26, 0.046]} castShadow>
+              <boxGeometry args={[0.018, 0.25, 0.012]} />
+              <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
             </mesh>
             {/* Knee Joint */}
             <mesh position={[0, 0.46, 0.015]} castShadow>
               <sphereGeometry args={[0.064, 14, 14]} />
               <meshStandardMaterial color={innerAlloy} metalness={0.75} roughness={0.32} />
             </mesh>
-            {/* Gold & Crimson Thigh Armor */}
+            {/* Sculpted crimson thigh armor with gold side inlays */}
             <mesh position={[0, 0.65, 0]} castShadow>
               <cylinderGeometry args={[0.08, 0.066, 0.34, 14]} />
-              <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.2} />
+              <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.24} />
             </mesh>
             <mesh position={[idx === 0 ? -0.04 : 0.04, 0.65, 0]} castShadow>
-              <boxGeometry args={[0.045, 0.28, 0.12]} />
-              <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
+              <boxGeometry args={[0.02, 0.25, 0.13]} />
+              <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
             </mesh>
           </group>
         ))}
@@ -188,14 +193,24 @@ export function IronManRobotBay({
           </mesh>
         ))}
 
-        {/* Chest Armor Plate */}
+        {/* Tapered, layered chest shell */}
         <mesh position={[0, 1.24, 0]} castShadow>
-          <boxGeometry args={[0.42, 0.32, 0.24]} />
-          <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.2} />
+          <cylinderGeometry args={[0.22, 0.15, 0.34, 12, 1]} />
+          <meshStandardMaterial color={armorRed} metalness={0.82} roughness={0.27} />
         </mesh>
-        {/* Gold Collar / Clavicle Trim */}
+        <mesh position={[0, 1.31, 0.075]} scale={[1.02, 0.82, 0.54]} castShadow>
+          <sphereGeometry args={[0.2, 24, 16]} />
+          <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.23} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <mesh key={side} position={[side * 0.105, 1.31, 0.139]} rotation={[0, 0, side * -0.12]} castShadow>
+            <sphereGeometry args={[0.105, 18, 12]} />
+            <meshStandardMaterial color={side < 0 ? '#b41c20' : '#8d1219'} metalness={0.84} roughness={0.25} />
+          </mesh>
+        ))}
+        {/* Gold collar / clavicle trim */}
         <mesh position={[0, 1.37, 0.04]} castShadow>
-          <boxGeometry args={[0.3, 0.06, 0.19]} />
+          <boxGeometry args={[0.28, 0.045, 0.16]} />
           <meshStandardMaterial color={armorGold} metalness={0.88} roughness={0.2} />
         </mesh>
 
@@ -227,40 +242,68 @@ export function IronManRobotBay({
         </group>
 
         {/* Articulated Left Arm + Palm Repulsor */}
-        <group ref={leftArmRef} position={[-0.27, 1.33, 0]} rotation={[0, 0, 0.14]}>
+        <group ref={leftArmRef} position={[-0.27, 1.35, 0]} rotation={[0, 0, -2.02]}>
           {/* Shoulder Pauldron */}
-          <mesh position={[0, 0.02, 0]} castShadow>
-            <sphereGeometry args={[0.092, 16, 16]} />
+          <mesh position={[-0.005, 0.015, 0]} scale={[1.2, 0.82, 1.08]} castShadow>
+            <sphereGeometry args={[0.095, 20, 16]} />
             <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
           </mesh>
-          {/* Gold Bicep */}
+          {/* Segmented upper-arm shell */}
           <mesh position={[0, -0.16, 0]} castShadow>
-            <cylinderGeometry args={[0.056, 0.05, 0.26, 12]} />
-            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.22} />
+            <cylinderGeometry args={[0.065, 0.052, 0.25, 14]} />
+            <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, -0.16, 0.047]} castShadow>
+            <boxGeometry args={[0.045, 0.19, 0.014]} />
+            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, -0.295, 0.015]} castShadow>
+            <sphereGeometry args={[0.058, 18, 14]} />
+            <meshStandardMaterial color={innerAlloy} metalness={0.8} roughness={0.3} />
           </mesh>
           {/* Crimson Gauntlet Forearm */}
           <mesh position={[0, -0.4, 0.02]} rotation={[-0.12, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.054, 0.044, 0.26, 12]} />
-            <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
+            <cylinderGeometry args={[0.058, 0.046, 0.26, 14]} />
+            <meshStandardMaterial color="#8f1118" metalness={0.88} roughness={0.22} />
           </mesh>
-          {/* Glowing Hand Repulsor */}
-          <mesh position={[0, -0.55, 0.035]} castShadow>
-            <boxGeometry args={[0.075, 0.09, 0.06]} />
-            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.22} />
+          <mesh position={[0, -0.41, 0.066]} rotation={[0.12, 0, 0]} castShadow>
+            <boxGeometry args={[0.07, 0.18, 0.012]} />
+            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
           </mesh>
-          <mesh position={[0.04, -0.55, 0.035]} rotation={[0, Math.PI / 2, 0]}>
-            <circleGeometry args={[0.022, 16]} />
-            <meshStandardMaterial color="#e0f2fe" emissive={arcColor} emissiveIntensity={2.2} />
+          {/* Raised open palm and individually plated fingers */}
+          <mesh position={[0, -0.55, 0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.071, 0.066, 0.036, 20]} />
+            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
           </mesh>
-          <mesh position={[0.044, -0.55, 0.035]} rotation={[0, Math.PI / 2, 0]}>
-            <circleGeometry args={[0.055, 20]} />
+          {[-0.048, -0.016, 0.016, 0.048].map((x, finger) => (
+            <group key={finger} position={[x, -0.63, 0.025]} rotation={[0, 0, (finger - 1.5) * 0.07]}>
+              <mesh position={[0, -0.035, 0]} castShadow>
+                <capsuleGeometry args={[0.012, 0.075, 4, 8]} />
+                <meshStandardMaterial color={finger % 2 === 0 ? armorGold : armorRed} metalness={0.86} roughness={0.25} />
+              </mesh>
+              <mesh position={[0, -0.074, 0.002]} castShadow>
+                <sphereGeometry args={[0.013, 10, 8]} />
+                <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.24} />
+              </mesh>
+            </group>
+          ))}
+          <mesh position={[0.075, -0.56, 0.03]} rotation={[0, 0, -0.8]} castShadow>
+            <capsuleGeometry args={[0.014, 0.07, 4, 8]} />
+            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, -0.55, 0.057]}>
+            <circleGeometry args={[0.025, 20]} />
             <meshBasicMaterial
               color={arcColor}
               transparent
-              opacity={arcReactorBoost ? 0.42 : 0.24}
+              opacity={arcReactorBoost ? 0.68 : 0.48}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
+          </mesh>
+          <mesh position={[0, -0.55, 0.061]}>
+            <circleGeometry args={[0.016, 20]} />
+            <meshStandardMaterial color="#f8fdff" emissive="#b9edff" emissiveIntensity={3.6} />
           </mesh>
         </group>
 
@@ -278,16 +321,16 @@ export function IronManRobotBay({
             <cylinderGeometry args={[0.054, 0.044, 0.26, 12]} />
             <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
           </mesh>
-          <mesh position={[0, -0.55, 0.035]} castShadow>
-            <boxGeometry args={[0.075, 0.09, 0.06]} />
-            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.22} />
+          <mesh position={[0, -0.55, 0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.058, 0.052, 0.04, 18]} />
+            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
           </mesh>
-          <mesh position={[-0.04, -0.55, 0.035]} rotation={[0, -Math.PI / 2, 0]}>
-            <circleGeometry args={[0.022, 16]} />
-            <meshStandardMaterial color="#e0f2fe" emissive={arcColor} emissiveIntensity={2.2} />
+          <mesh position={[0, -0.55, 0.059]}>
+            <circleGeometry args={[0.018, 18]} />
+            <meshStandardMaterial color="#f8fdff" emissive="#b9edff" emissiveIntensity={3.2} />
           </mesh>
-          <mesh position={[-0.044, -0.55, 0.035]} rotation={[0, -Math.PI / 2, 0]}>
-            <circleGeometry args={[0.055, 20]} />
+          <mesh position={[0, -0.55, 0.056]}>
+            <circleGeometry args={[0.039, 20]} />
             <meshBasicMaterial
               color={arcColor}
               transparent
@@ -298,28 +341,32 @@ export function IronManRobotBay({
           </mesh>
         </group>
 
-        {/* Neck & Sculpted Iron Man Helmet */}
+        {/* Neck & sculpted red-and-gold Iron Man helmet */}
         <mesh position={[0, 1.43, 0]}>
           <cylinderGeometry args={[0.065, 0.075, 0.08, 14]} />
           <meshStandardMaterial color={innerAlloy} metalness={0.75} roughness={0.35} />
         </mesh>
         <group ref={headRef} position={[0, 1.56, 0]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.17, 0.21, 0.19]} />
-            <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.2} />
+          <mesh scale={[0.94, 1.08, 0.92]} castShadow>
+            <sphereGeometry args={[0.105, 24, 18]} />
+            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
           </mesh>
-          <mesh position={[0, -0.005, 0.098]}>
-            <boxGeometry args={[0.13, 0.165, 0.015]} />
-            <meshStandardMaterial color={armorGold} metalness={0.88} roughness={0.18} />
+          <mesh position={[0, -0.015, 0.086]} scale={[0.76, 0.68, 0.38]} castShadow>
+            <sphereGeometry args={[0.105, 24, 16]} />
+            <meshStandardMaterial color={armorGold} metalness={0.9} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, -0.074, 0.104]} castShadow>
+            <boxGeometry args={[0.068, 0.018, 0.018]} />
+            <meshStandardMaterial color="#8e1118" metalness={0.88} roughness={0.2} />
           </mesh>
           {/* Glowing Eyes */}
-          <mesh position={[-0.032, 0.022, 0.108]}>
-            <boxGeometry args={[0.034, 0.013, 0.006]} />
-            <meshStandardMaterial color="#e0f2fe" emissive={arcColor} emissiveIntensity={2.9} />
+          <mesh position={[-0.035, 0.018, 0.112]} rotation={[0, 0, 0.12]}>
+            <boxGeometry args={[0.042, 0.009, 0.004]} />
+            <meshStandardMaterial color="#f4fbff" emissive="#a9e8ff" emissiveIntensity={3.3} />
           </mesh>
-          <mesh position={[0.032, 0.022, 0.108]}>
-            <boxGeometry args={[0.034, 0.013, 0.006]} />
-            <meshStandardMaterial color="#e0f2fe" emissive={arcColor} emissiveIntensity={2.9} />
+          <mesh position={[0.035, 0.018, 0.112]} rotation={[0, 0, -0.12]}>
+            <boxGeometry args={[0.042, 0.009, 0.004]} />
+            <meshStandardMaterial color="#f4fbff" emissive="#a9e8ff" emissiveIntensity={3.3} />
           </mesh>
         </group>
       </group>
