@@ -427,12 +427,6 @@ export function IronManRobotBay({
             </mesh>
           </group>
         ))}
-        {[-1, 1].map((side) => (
-          <mesh key={side} position={[side * 0.105, 1.31, 0.09]} scale={[1, 0.78, 0.38]} rotation={[0, 0, side * -0.12]} castShadow>
-            <sphereGeometry args={[0.105, 18, 12]} />
-            <meshPhysicalMaterial color={side < 0 ? '#b41c20' : '#8d1219'} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.3} clearcoat={0.78} clearcoatRoughness={0.18} />
-          </mesh>
-        ))}
         {/* Crimson collar / clavicle trim */}
         <mesh position={[0, 1.405, 0.04]} castShadow>
           <boxGeometry args={[0.28, 0.045, 0.16]} />
