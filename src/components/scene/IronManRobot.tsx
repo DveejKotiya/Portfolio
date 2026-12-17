@@ -145,22 +145,6 @@ export function IronManRobotBay({
   const scanRingRef = useRef<THREE.Mesh>(null);
   const chestCoreRef = useRef<THREE.MeshStandardMaterial>(null);
   const armorSurface = useMemo(createArmorSurfaceMaps, []);
-  const reactorFrameShape = useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.05);
-    shape.lineTo(0.046, -0.035);
-    shape.lineTo(-0.046, -0.035);
-    shape.closePath();
-    return shape;
-  }, []);
-  const reactorCoreShape = useMemo(() => {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.032);
-    shape.lineTo(0.03, -0.023);
-    shape.lineTo(-0.03, -0.023);
-    shape.closePath();
-    return shape;
-  }, []);
   const faceplateShape = useMemo(() => {
     const shape = new THREE.Shape();
     shape.moveTo(-0.073, 0.037);
@@ -393,13 +377,35 @@ export function IronManRobotBay({
         </mesh>
 
         {/* Glowing Chest Arc Reactor */}
-        <group position={[0, 1.24, 0.126]}>
-          <mesh position={[0, 0, 0.002]} castShadow>
-            <extrudeGeometry args={[reactorFrameShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }]} />
-            <meshPhysicalMaterial color="#d8dce2" metalness={0.94} roughness={0.2} clearcoat={0.55} />
+        <group position={[0, 1.24, 0.128]}>
+          {/* Layered titanium housing, machined rings, and an illuminated arc core. */}
+          <mesh position={[0, 0, 0.005]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.052, 0.052, 0.01, 40]} />
+            <meshPhysicalMaterial color="#303844" metalness={0.92} roughness={0.24} clearcoat={0.65} />
           </mesh>
-          <mesh position={[0, 0, 0.021]}>
-            <shapeGeometry args={[reactorCoreShape]} />
+          <mesh position={[0, 0, 0.011]}>
+            <torusGeometry args={[0.047, 0.004, 8, 40]} />
+            <meshPhysicalMaterial color="#d5dde6" metalness={0.96} roughness={0.19} clearcoat={0.7} />
+          </mesh>
+          <mesh position={[0, 0, 0.012]}>
+            <torusGeometry args={[0.033, 0.003, 8, 36]} />
+            <meshPhysicalMaterial color="#aeb8c4" metalness={0.92} roughness={0.22} />
+          </mesh>
+          {Array.from({ length: 8 }, (_, index) => {
+            const angle = (index / 8) * Math.PI * 2;
+            return (
+              <mesh
+                key={`reactor-spoke-${index}`}
+                position={[Math.cos(angle) * 0.039, Math.sin(angle) * 0.039, 0.013]}
+                rotation={[0, 0, angle]}
+              >
+                <boxGeometry args={[0.012, 0.003, 0.002]} />
+                <meshStandardMaterial color="#e0b95e" metalness={0.88} roughness={0.24} />
+              </mesh>
+            );
+          })}
+          <mesh position={[0, 0, 0.014]}>
+            <circleGeometry args={[0.028, 32]} />
             <meshStandardMaterial
               ref={chestCoreRef}
               color="#f5fbff"
@@ -407,15 +413,13 @@ export function IronManRobotBay({
               emissiveIntensity={2.8}
             />
           </mesh>
-          <mesh position={[0, 0, 0.022]}>
-            <shapeGeometry args={[reactorCoreShape]} />
-            <meshBasicMaterial
-              color={arcColor}
-              transparent
-              opacity={arcReactorBoost ? 0.36 : 0.2}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
+          <mesh position={[0, 0, 0.015]}>
+            <torusGeometry args={[0.029, 0.002, 6, 32]} />
+            <meshStandardMaterial color="#eafaff" emissive={arcColor} emissiveIntensity={arcReactorBoost ? 3.2 : 2.2} />
+          </mesh>
+          <mesh position={[0, 0, 0.016]}>
+            <circleGeometry args={[0.009, 24]} />
+            <meshStandardMaterial color="#ffffff" emissive="#e7fbff" emissiveIntensity={3.8} />
           </mesh>
         </group>
 
