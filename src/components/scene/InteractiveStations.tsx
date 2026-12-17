@@ -407,6 +407,7 @@ export function InteractiveStations({
 
       {/* 4. FULL-HEIGHT IRON MAN MARK-85 ROBOT & SUIT-UP BAY -> SUIT BAY ZONE */}
       <IronManRobotBay
+        activeZone={activeZone}
         theme={theme}
         arcReactorBoost={arcReactorBoost}
         hoveredTarget={hoveredTarget}

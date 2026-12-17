@@ -2,10 +2,12 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { ZoneId } from '../../data/portfolio';
 import { RoomTheme } from '../../data/themes';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
 
 interface IronManRobotBayProps {
+  activeZone: ZoneId;
   theme: RoomTheme;
   arcReactorBoost: boolean;
   hoveredTarget: InteractiveTarget | null;
@@ -165,6 +167,7 @@ function ChestArmorPlate({ side, color, surface }: { side: -1 | 1; color: string
 }
 
 export function IronManRobotBay({
+  activeZone,
   theme,
   arcReactorBoost,
   hoveredTarget,
@@ -197,12 +200,15 @@ export function IronManRobotBay({
     return shape;
   }, []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
 
     // Subtle heroic idle breathing & micro-stabilizer float
     if (bodyRef.current) {
       bodyRef.current.position.y = 0.14 + Math.sin(t * 1.6) * 0.012;
+      // Turn the chest toward the overview camera, then toward the suit-bay camera on focus.
+      const facing = activeZone === 'arcade' ? -1.04 : 0.72;
+      bodyRef.current.rotation.y = THREE.MathUtils.damp(bodyRef.current.rotation.y, facing, 2.8, delta);
     }
 
     // Autonomous helmet sensor scan
@@ -244,7 +250,6 @@ export function IronManRobotBay({
     <InteractiveGroup
       target={{ kind: 'zone', id: 'arcade' }}
       position={[2.32, 0, 1.58]}
-      rotation={[0, -2.35, 0]}
       onHoverChange={onHoverChange}
       onActivate={onActivate}
     >
