@@ -48,8 +48,8 @@ function createArmorSurfaceMaps(): ArmorSurfaceMaps {
   for (let pixel = 0; pixel < size * size; pixel += 1) {
     const grain = random();
     const colorValue = 248 + Math.floor(grain * 8);
-    const roughValue = 105 + Math.floor(random() * 105);
-    const bumpValue = 122 + Math.floor(random() * 13);
+    const roughValue = 170 + Math.floor(random() * 76);
+    const bumpValue = 120 + Math.floor(random() * 17);
     const offset = pixel * 4;
     for (const data of [colorPixels.data, roughPixels.data, bumpPixels.data]) {
       data[offset + 3] = 255;
@@ -69,15 +69,15 @@ function createArmorSurfaceMaps(): ArmorSurfaceMaps {
   bumpContext.putImageData(bumpPixels, 0, 0);
 
   // Fine directional polish lines and a few restrained paint scuffs.
-  colorContext.globalAlpha = 0.16;
-  colorContext.strokeStyle = '#ffffff';
-  colorContext.lineWidth = 1;
-  for (let line = 0; line < 150; line += 1) {
+  colorContext.globalAlpha = 0.14;
+  colorContext.strokeStyle = '#252a32';
+  colorContext.lineWidth = 0.7;
+  for (let line = 0; line < 210; line += 1) {
     const x = random() * size;
     const y = random() * size;
     colorContext.beginPath();
     colorContext.moveTo(x, y);
-    colorContext.lineTo(x + (random() - 0.5) * 2, y + 2 + random() * 15);
+    colorContext.lineTo(x + (random() - 0.5) * 1.6, y + 1 + random() * 9);
     colorContext.stroke();
   }
   colorContext.globalAlpha = 1;
@@ -121,7 +121,7 @@ function ArmorPanel({
       castShadow
       receiveShadow
     >
-      <meshPhysicalMaterial color={color} map={surface.color} roughnessMap={surface.roughness} bumpMap={surface.bump} bumpScale={0.001} metalness={0.76} roughness={0.28} clearcoat={0.7} clearcoatRoughness={0.22} />
+      <meshPhysicalMaterial color={color} map={surface.color} roughnessMap={surface.roughness} bumpMap={surface.bump} bumpScale={0.0012} metalness={0.82} roughness={0.28} clearcoat={0.82} clearcoatRoughness={0.18} />
     </RoundedBox>
   );
 }
@@ -278,8 +278,9 @@ export function IronManRobotBay({
             {/* Armored Boot */}
             <mesh position={[0, 0.045, 0.03]} castShadow>
               <boxGeometry args={[0.12, 0.09, 0.22]} />
-              <meshPhysicalMaterial color={armorRed} metalness={0.82} roughness={0.27} clearcoat={0.62} clearcoatRoughness={0.2} />
+              <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.82} roughness={0.29} clearcoat={0.72} clearcoatRoughness={0.2} />
             </mesh>
+            <ArmorPanel position={[0, 0.056, 0.133]} size={[0.094, 0.055, 0.025]} color="#a71920" surface={armorSurface} radius={0.018} />
             <mesh position={[0, 0.012, 0.03]} castShadow>
               <boxGeometry args={[0.125, 0.025, 0.225]} />
               <meshStandardMaterial color="#20232b" metalness={0.62} roughness={0.48} />
@@ -291,7 +292,7 @@ export function IronManRobotBay({
             </mesh>
             <mesh position={[idx === 0 ? -0.035 : 0.035, 0.26, 0.046]} castShadow>
               <boxGeometry args={[0.018, 0.25, 0.012]} />
-              <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
+              <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.27} clearcoat={0.72} clearcoatRoughness={0.2} />
             </mesh>
             <ArmorPanel position={[idx === 0 ? 0.012 : -0.012, 0.26, 0.056]} size={[0.082, 0.27, 0.026]} color={idx === 0 ? '#a5161d' : '#891219'} surface={armorSurface} radius={0.026} />
             {/* Knee Joint */}
@@ -307,8 +308,9 @@ export function IronManRobotBay({
             </mesh>
             <mesh position={[idx === 0 ? -0.04 : 0.04, 0.65, 0]} castShadow>
               <boxGeometry args={[0.02, 0.25, 0.13]} />
-              <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.24} />
+              <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.27} clearcoat={0.72} clearcoatRoughness={0.2} />
             </mesh>
+            <ArmorPanel position={[0, 0.65, 0.067]} size={[0.07, 0.26, 0.03]} color={idx === 0 ? '#a71920' : '#92121a'} surface={armorSurface} radius={0.024} />
           </group>
         ))}
 
@@ -317,25 +319,34 @@ export function IronManRobotBay({
           <boxGeometry args={[0.34, 0.12, 0.19]} />
           <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
         </mesh>
+        {[-1, 1].map((side) => (
+          <ArmorPanel key={`hip-${side}`} position={[side * 0.105, 0.85, 0.106]} size={[0.13, 0.105, 0.035]} color={side < 0 ? '#a71920' : '#851018'} surface={armorSurface} radius={0.028} />
+        ))}
 
         {/* Waist / Ab Rib Segments */}
         <mesh position={[0, 0.99, 0]} castShadow>
           <cylinderGeometry args={[0.165, 0.14, 0.22, 16]} />
           <meshStandardMaterial color={innerAlloy} metalness={0.76} roughness={0.34} />
         </mesh>
-        {[-0.08, 0, 0.08].map((ax, idx) => (
-          <mesh key={idx} position={[ax, 0.99, 0.115]} castShadow>
-            <boxGeometry args={[0.055, 0.16, 0.035]} />
-            <meshStandardMaterial color={armorRed} metalness={0.84} roughness={0.22} />
-          </mesh>
-        ))}
+        {[-1, 0, 1].flatMap((column) =>
+          [0, 1, 2].map((row) => (
+            <ArmorPanel
+              key={`ab-plate-${column}-${row}`}
+              position={[column * 0.075, 0.94 + row * 0.052, 0.151 + (1 - Math.abs(column)) * 0.016]}
+              size={[0.068, 0.043, 0.022]}
+              color={column === 0 ? '#aa1820' : '#8f121a'}
+              surface={armorSurface}
+              radius={0.013}
+            />
+          ))
+        )}
 
         {/* Tapered, layered chest shell */}
-        <mesh position={[0, 1.24, 0]} castShadow>
+        <mesh position={[0, 1.24, 0]} scale={[1, 1, 0.55]} castShadow>
           <cylinderGeometry args={[0.22, 0.15, 0.34, 12, 1]} />
           <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.82} roughness={0.3} clearcoat={0.72} clearcoatRoughness={0.18} />
         </mesh>
-        <mesh position={[0, 1.31, 0.075]} scale={[1.02, 0.82, 0.54]} castShadow>
+        <mesh position={[0, 1.31, 0.045]} scale={[1.02, 0.82, 0.42]} castShadow>
           <sphereGeometry args={[0.2, 24, 16]} />
           <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.82} roughness={0.3} clearcoat={0.76} clearcoatRoughness={0.17} />
         </mesh>
@@ -357,15 +368,15 @@ export function IronManRobotBay({
           </group>
         ))}
         {[-1, 1].map((side) => (
-          <mesh key={side} position={[side * 0.105, 1.31, 0.139]} rotation={[0, 0, side * -0.12]} castShadow>
+          <mesh key={side} position={[side * 0.105, 1.31, 0.09]} scale={[1, 0.78, 0.38]} rotation={[0, 0, side * -0.12]} castShadow>
             <sphereGeometry args={[0.105, 18, 12]} />
-            <meshStandardMaterial color={side < 0 ? '#b41c20' : '#8d1219'} metalness={0.84} roughness={0.25} />
+            <meshPhysicalMaterial color={side < 0 ? '#b41c20' : '#8d1219'} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.3} clearcoat={0.78} clearcoatRoughness={0.18} />
           </mesh>
         ))}
         {/* Gold collar / clavicle trim */}
         <mesh position={[0, 1.37, 0.04]} castShadow>
           <boxGeometry args={[0.28, 0.045, 0.16]} />
-          <meshStandardMaterial color={armorGold} metalness={0.88} roughness={0.2} />
+          <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.88} roughness={0.25} clearcoat={0.72} clearcoatRoughness={0.2} />
         </mesh>
 
         {/* Glowing Chest Arc Reactor */}
@@ -398,15 +409,17 @@ export function IronManRobotBay({
         {/* Articulated Left Arm + Palm Repulsor */}
         <group ref={leftArmRef} position={[-0.27, 1.35, 0]} rotation={[0, 0, 0.14]}>
           {/* Shoulder Pauldron */}
-          <mesh position={[-0.005, 0.015, 0]} scale={[1.2, 0.82, 1.08]} castShadow>
+          <mesh position={[-0.005, 0.015, 0]} scale={[1.2, 0.82, 0.62]} castShadow>
             <sphereGeometry args={[0.095, 20, 16]} />
-            <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.28} clearcoat={0.82} clearcoatRoughness={0.18} />
           </mesh>
+          <ArmorPanel position={[-0.005, 0.015, 0.043]} size={[0.155, 0.09, 0.05]} color="#a4171e" surface={armorSurface} radius={0.038} />
           {/* Segmented upper-arm shell */}
           <mesh position={[0, -0.16, 0]} castShadow>
             <cylinderGeometry args={[0.065, 0.052, 0.25, 14]} />
-            <meshStandardMaterial color={armorRed} metalness={0.86} roughness={0.24} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.29} clearcoat={0.8} clearcoatRoughness={0.2} />
           </mesh>
+          <ArmorPanel position={[0, -0.16, 0.052]} size={[0.082, 0.205, 0.034]} color="#91131a" surface={armorSurface} radius={0.022} />
           <mesh position={[0, -0.16, 0.047]} castShadow>
             <boxGeometry args={[0.045, 0.19, 0.014]} />
             <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.25} />
@@ -422,17 +435,17 @@ export function IronManRobotBay({
           {/* Crimson Gauntlet Forearm */}
           <mesh position={[0, -0.4, 0.02]} rotation={[-0.12, 0, 0]} castShadow>
             <cylinderGeometry args={[0.058, 0.046, 0.26, 14]} />
-            <meshPhysicalMaterial color="#8f1118" metalness={0.84} roughness={0.28} clearcoat={0.68} clearcoatRoughness={0.2} />
+            <meshPhysicalMaterial color="#8f1118" map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.29} clearcoat={0.8} clearcoatRoughness={0.2} />
           </mesh>
           <ArmorPanel position={[0, -0.405, 0.063]} size={[0.078, 0.19, 0.025]} color="#a5161d" surface={armorSurface} radius={0.026} />
           <mesh position={[0, -0.41, 0.066]} rotation={[0.12, 0, 0]} castShadow>
             <boxGeometry args={[0.07, 0.18, 0.012]} />
-            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.19} />
           </mesh>
           {/* Raised open palm and individually plated fingers */}
           <mesh position={[0, -0.55, 0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.071, 0.066, 0.036, 20]} />
-            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.28} clearcoat={0.8} clearcoatRoughness={0.19} />
           </mesh>
           {[-0.048, -0.016, 0.016, 0.048].map((x, finger) => (
             <group key={finger} position={[x, -0.63, 0.025]} rotation={[0, 0, (finger - 1.5) * 0.07]}>
@@ -468,21 +481,23 @@ export function IronManRobotBay({
 
         {/* Articulated Right Arm + Palm Repulsor */}
         <group ref={rightArmRef} position={[0.27, 1.33, 0]} rotation={[0, 0, -0.14]}>
-          <mesh position={[0, 0.02, 0]} castShadow>
+          <mesh position={[0, 0.02, 0]} scale={[1, 1, 0.68]} castShadow>
             <sphereGeometry args={[0.092, 16, 16]} />
-            <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.28} clearcoat={0.82} clearcoatRoughness={0.18} />
           </mesh>
+          <ArmorPanel position={[0, 0.02, 0.04]} size={[0.15, 0.09, 0.048]} color="#a4171e" surface={armorSurface} radius={0.036} />
           <mesh position={[0, -0.16, 0]} castShadow>
             <cylinderGeometry args={[0.056, 0.05, 0.26, 12]} />
-            <meshStandardMaterial color={armorGold} metalness={0.86} roughness={0.22} />
+            <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.27} clearcoat={0.72} clearcoatRoughness={0.2} />
           </mesh>
           <mesh position={[0, -0.4, 0.02]} rotation={[-0.12, 0, 0]} castShadow>
             <cylinderGeometry args={[0.054, 0.044, 0.26, 12]} />
-            <meshStandardMaterial color={armorRed} metalness={0.85} roughness={0.2} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.29} clearcoat={0.82} clearcoatRoughness={0.18} />
           </mesh>
+          <ArmorPanel position={[0, -0.4, 0.059]} size={[0.071, 0.19, 0.024]} color="#901119" surface={armorSurface} radius={0.022} />
           <mesh position={[0, -0.55, 0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.058, 0.052, 0.04, 18]} />
-            <meshStandardMaterial color={armorRed} metalness={0.88} roughness={0.22} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.86} roughness={0.28} clearcoat={0.78} clearcoatRoughness={0.2} />
           </mesh>
           <mesh position={[0, -0.55, 0.059]}>
             <circleGeometry args={[0.018, 18]} />
@@ -519,6 +534,18 @@ export function IronManRobotBay({
             <boxGeometry args={[0.055, 0.018, 0.014]} />
             <meshPhysicalMaterial color="#9f1019" metalness={0.84} roughness={0.26} clearcoat={0.7} />
           </mesh>
+          {[-1, 1].map((side) => (
+            <group key={`helmet-audio-module-${side}`} position={[side * 0.088, -0.004, 0.012]}>
+              <mesh rotation={[0, Math.PI / 2, 0]}>
+                <cylinderGeometry args={[0.029, 0.029, 0.018, 20]} />
+                <meshStandardMaterial color="#252830" metalness={0.84} roughness={0.3} />
+              </mesh>
+              <mesh position={[side * 0.01, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <cylinderGeometry args={[0.019, 0.019, 0.006, 20]} />
+                <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.88} roughness={0.25} clearcoat={0.78} />
+              </mesh>
+            </group>
+          ))}
           {/* Recessed dark eye sockets make the luminous lenses read as glass. */}
           <mesh position={[-0.034, 0.021, 0.101]} rotation={[0, 0, 0.12]}>
             <boxGeometry args={[0.049, 0.018, 0.004]} />
