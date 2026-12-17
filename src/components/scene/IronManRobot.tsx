@@ -128,44 +128,6 @@ function ArmorPanel({
   );
 }
 
-function ChestArmorPlate({ side, color, surface }: { side: -1 | 1; color: string; surface: ArmorSurfaceMaps }) {
-  const shape = useMemo(() => {
-    const plate = new THREE.Shape();
-    plate.moveTo(-0.018, 0.084);
-    plate.quadraticCurveTo(0.024, 0.096, 0.052, 0.073);
-    plate.quadraticCurveTo(0.074, 0.055, 0.071, 0.022);
-    plate.quadraticCurveTo(0.066, -0.025, 0.043, -0.066);
-    plate.quadraticCurveTo(0.026, -0.087, 0.004, -0.082);
-    plate.quadraticCurveTo(-0.035, -0.075, -0.045, -0.038);
-    plate.quadraticCurveTo(-0.052, 0.004, -0.043, 0.045);
-    plate.quadraticCurveTo(-0.039, 0.074, -0.018, 0.084);
-    return plate;
-  }, []);
-
-  return (
-    <group position={[side * 0.115, 1.29, 0.13]} scale={[side, 1, 1]}>
-      <mesh castShadow receiveShadow>
-        <extrudeGeometry args={[shape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 3, curveSegments: 4 }]} />
-        <meshPhysicalMaterial
-          color={color}
-          map={surface.color}
-          roughnessMap={surface.roughness}
-          bumpMap={surface.bump}
-          bumpScale={0.001}
-          metalness={0.84}
-          roughness={0.27}
-          clearcoat={0.84}
-          clearcoatRoughness={0.18}
-        />
-      </mesh>
-      <mesh position={[0.017, 0.048, 0.02]}>
-        <boxGeometry args={[0.014, 0.003, 0.001]} />
-        <meshStandardMaterial color="#e5bc6d" metalness={0.82} roughness={0.28} />
-      </mesh>
-    </group>
-  );
-}
-
 export function IronManRobotBay({
   activeZone,
   theme,
@@ -410,9 +372,6 @@ export function IronManRobotBay({
           <sphereGeometry args={[0.2, 24, 16]} />
           <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.82} roughness={0.3} clearcoat={0.76} clearcoatRoughness={0.17} />
         </mesh>
-        {/* Formed pectoral plates follow the chest taper and leave the reactor clear. */}
-        <ChestArmorPlate side={-1} color="#a9141c" surface={armorSurface} />
-        <ChestArmorPlate side={1} color="#8d1018" surface={armorSurface} />
         <ArmorPanel position={[0, 1.105, 0.133]} size={[0.25, 0.055, 0.04]} color="#781018" surface={armorSurface} radius={0.02} />
         {/* Small recessed fasteners ground the chest plates as assembled hardware. */}
         {[-1, 1].map((side) => (
