@@ -183,6 +183,22 @@ export function IronManRobotBay({
   const scanRingRef = useRef<THREE.Mesh>(null);
   const chestCoreRef = useRef<THREE.MeshStandardMaterial>(null);
   const armorSurface = useMemo(createArmorSurfaceMaps, []);
+  const reactorFrameShape = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0.05);
+    shape.lineTo(0.046, -0.035);
+    shape.lineTo(-0.046, -0.035);
+    shape.closePath();
+    return shape;
+  }, []);
+  const reactorCoreShape = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0.032);
+    shape.lineTo(0.03, -0.023);
+    shape.lineTo(-0.03, -0.023);
+    shape.closePath();
+    return shape;
+  }, []);
   const faceplateShape = useMemo(() => {
     const shape = new THREE.Shape();
     shape.moveTo(-0.073, 0.037);
@@ -241,8 +257,9 @@ export function IronManRobotBay({
     }
   });
 
-  const armorRed = '#9f1019';
-  const armorGold = '#d6ad58';
+  // Attachment-inspired Mark suit colorway: gold structural shells with crimson plate accents.
+  const armorRed = '#bd8b3c';
+  const armorGold = '#95151b';
   const innerAlloy = '#171a20';
   const arcColor = theme.rgbSecondary;
 
@@ -377,7 +394,7 @@ export function IronManRobotBay({
               key={`ab-plate-${column}-${row}`}
               position={[column * 0.075, 0.94 + row * 0.052, 0.151 + (1 - Math.abs(column)) * 0.016]}
               size={[0.068, 0.043, 0.022]}
-              color={column === 0 ? '#aa1820' : '#8f121a'}
+              color={column === 0 ? '#bd8b3c' : '#95151b'}
               surface={armorSurface}
               radius={0.013}
             />
@@ -416,7 +433,7 @@ export function IronManRobotBay({
             <meshPhysicalMaterial color={side < 0 ? '#b41c20' : '#8d1219'} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.001} metalness={0.84} roughness={0.3} clearcoat={0.78} clearcoatRoughness={0.18} />
           </mesh>
         ))}
-        {/* Gold collar / clavicle trim */}
+        {/* Crimson collar / clavicle trim */}
         <mesh position={[0, 1.405, 0.04]} castShadow>
           <boxGeometry args={[0.28, 0.045, 0.16]} />
           <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} metalness={0.88} roughness={0.25} clearcoat={0.72} clearcoatRoughness={0.2} />
@@ -424,25 +441,21 @@ export function IronManRobotBay({
 
         {/* Glowing Chest Arc Reactor */}
         <group position={[0, 1.24, 0.126]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.065, 0.068, 0.018, 24]} />
-            <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.18} />
+          <mesh position={[0, 0, 0.002]} castShadow>
+            <extrudeGeometry args={[reactorFrameShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }]} />
+            <meshPhysicalMaterial color="#d8dce2" metalness={0.94} roughness={0.2} clearcoat={0.55} />
           </mesh>
-          <mesh position={[0, 0, 0.012]}>
-            <torusGeometry args={[0.055, 0.004, 8, 32]} />
-            <meshPhysicalMaterial color="#d8e0e8" metalness={0.94} roughness={0.2} clearcoat={0.55} />
-          </mesh>
-          <mesh position={[0, 0, 0.011]}>
-            <circleGeometry args={[0.048, 20]} />
+          <mesh position={[0, 0, 0.021]}>
+            <shapeGeometry args={[reactorCoreShape]} />
             <meshStandardMaterial
               ref={chestCoreRef}
-              color="#e0f2fe"
+              color="#f5fbff"
               emissive={arcColor}
               emissiveIntensity={2.8}
             />
           </mesh>
-          <mesh position={[0, 0, 0.014]}>
-            <circleGeometry args={[0.11, 24]} />
+          <mesh position={[0, 0, 0.022]}>
+            <shapeGeometry args={[reactorCoreShape]} />
             <meshBasicMaterial
               color={arcColor}
               transparent
@@ -568,14 +581,14 @@ export function IronManRobotBay({
           <meshStandardMaterial color={innerAlloy} metalness={0.75} roughness={0.35} />
         </mesh>
         <group ref={headRef} position={[0, 1.56, 0]}>
-          <mesh scale={[0.94, 1.08, 0.92]} castShadow>
+        <mesh scale={[0.94, 1.08, 0.92]} castShadow>
             <sphereGeometry args={[0.105, 24, 18]} />
-            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.0008} metalness={0.88} roughness={0.27} clearcoat={0.82} clearcoatRoughness={0.18} />
+            <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.0008} metalness={0.88} roughness={0.27} clearcoat={0.82} clearcoatRoughness={0.18} />
           </mesh>
           {/* Angular faceplate with a real raised edge and cheek/jaw silhouette. */}
           <mesh position={[0, -0.003, 0.073]} castShadow>
             <extrudeGeometry args={[faceplateShape, { depth: 0.019, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 2 }]} />
-          <meshPhysicalMaterial color={armorGold} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.0008} metalness={0.86} roughness={0.27} clearcoat={0.78} clearcoatRoughness={0.19} />
+            <meshPhysicalMaterial color={armorRed} map={armorSurface.color} roughnessMap={armorSurface.roughness} bumpMap={armorSurface.bump} bumpScale={0.0008} metalness={0.86} roughness={0.27} clearcoat={0.78} clearcoatRoughness={0.19} />
           </mesh>
           <mesh position={[0, -0.073, 0.098]} castShadow>
             <boxGeometry args={[0.055, 0.018, 0.014]} />
