@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Mail } from 'lucide-react';
 import { AIConsole } from './AIConsole';
+import { ProjectIllustration } from './ProjectIllustration';
 
 const projects = [
   {
@@ -65,41 +66,6 @@ function HeroArtwork() {
   );
 }
 
-function ProjectArtwork({ type }: { type: typeof projects[number]['art'] }) {
-  if (type === 'water') return (
-    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <rect width="360" height="180" fill="#c6e3eb" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <path key={i} d={`M -20 ${55 + i * 12} C 65 ${-5 + i * 12}, 124 ${120 + i * 8}, 210 ${53 + i * 10} S 326 ${15 + i * 12}, 390 ${48 + i * 10}`}
-          fill="none" stroke="#397e97" strokeWidth="1.5" opacity={0.35 + i * 0.045} />
-      ))}
-      <circle cx="272" cy="44" r="19" fill="#e8f4f4" />
-    </svg>
-  );
-  if (type === 'ai') return (
-    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <rect width="360" height="180" fill="#d9d7f0" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <ellipse key={i} cx="180" cy="90" rx={30 + i * 5} ry="68" transform={`rotate(${i * 15} 180 90)`}
-          fill="none" stroke="#6152a4" strokeWidth="1.2" opacity=".72" />
-      ))}
-      <circle cx="180" cy="90" r="5" fill="#6152a4" />
-    </svg>
-  );
-  return (
-    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <rect width="360" height="180" fill="#e5d8bd" />
-      {Array.from({ length: 7 }, (_, i) => (
-        <path key={i} d={`M ${35 + i * 26} 180 L ${125 + i * 15} 0`} stroke="#9b6c39" strokeWidth="1.5" fill="none" />
-      ))}
-      {Array.from({ length: 8 }, (_, i) => (
-        <path key={i} d={`M 68 ${18 + i * 21} H 300`} stroke="#9b6c39" strokeWidth="1" opacity=".5" />
-      ))}
-      <circle cx="208" cy="83" r="25" fill="#e5d8bd" stroke="#885a2f" strokeWidth="2" />
-      <circle cx="208" cy="83" r="9" fill="#885a2f" />
-    </svg>
-  );
-}
 
 export function App() {
   return (
@@ -147,7 +113,7 @@ export function App() {
             <div className="project-grid">
               {projects.map((project, index) => (
                 <article className="project-card" key={project.title}>
-                  <div className="project-art"><ProjectArtwork type={project.art} /></div>
+                  <div className="project-art"><ProjectIllustration type={project.art} /></div>
                   <div className="project-content">
                     <p className="project-meta"><span>0{index + 1}</span> / {project.category}</p>
                     <h3>{project.title}</h3>

@@ -178,7 +178,9 @@ h1, h2, h3 { color: #f9ead4; }
 .project-card { transition: border-color .2s ease, transform .2s ease; }
 .project-card:hover { border-color: #b67847; transform: translateY(-3px); }
 .project-art { background: #361c22; }
-.project-art svg { filter: sepia(.65) saturate(1.25) brightness(.75); }
+.project-art svg { filter: none; }
+.project-illustration { transition: transform .25s ease; }
+.project-card:hover .project-illustration { transform: scale(1.035); }
 .project-meta, .site-footer { color: #bca393; }
 .tags span { color: #e3c49f; background: #321e21; border-color: #5a3938; }
 .about-grid, .site-footer { border-color: #45252a; }
@@ -188,7 +190,7 @@ h1, h2, h3 { color: #f9ead4; }
 .contact-github { color: #ffe3b4; }
 a:focus-visible { outline-color: #74ddf0; }
 @media (prefers-reduced-motion: reduce) {
-  .project-card { transition: none; }
+  .project-card, .project-illustration { transition: none; }
 }
 @media (max-width: 480px) {
   .brand > span:last-child { display: none; }
