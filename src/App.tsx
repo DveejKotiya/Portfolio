@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Mail } from 'lucide-react';
+import { AIConsole } from './AIConsole';
 
 const projects = [
   {
@@ -109,6 +110,7 @@ export function App() {
             <span className="brand-mark">DK</span><span>Dveej Kotiya</span>
           </a>
           <nav aria-label="Main navigation">
+            <a href="#ai-lab">AI lab</a>
             <a href="#work">Work</a>
             <a href="#about">About</a>
             <a href="#skills">Skills</a>
@@ -133,6 +135,8 @@ export function App() {
           </div>
           <HeroArtwork />
         </section>
+
+        <AIConsole />
 
         <section id="work" className="section work-section">
           <div className="wrap">

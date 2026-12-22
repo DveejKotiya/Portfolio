@@ -190,3 +190,7 @@ a:focus-visible { outline-color: #74ddf0; }
 @media (prefers-reduced-motion: reduce) {
   .project-card { transition: none; }
 }
+@media (max-width: 480px) {
+  .brand > span:last-child { display: none; }
+  nav { gap: 11px; }
+}
