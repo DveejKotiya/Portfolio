@@ -1,0 +1,184 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, RoundedBox } from '@react-three/drei';
+import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
+
+export type Station = 'projects' | 'about' | 'skills' | 'contact';
+
+type BoxProps = {
+  at: [number, number, number];
+  size: [number, number, number];
+  color: string;
+  metal?: number;
+  rough?: number;
+  radius?: number;
+  glow?: string;
+};
+
+function Box({ at, size, color, metal = .25, rough = .45, radius = .035, glow }: BoxProps) {
+  return <RoundedBox position={at} args={size} radius={Math.min(radius, ...size.map(v => v / 2.1))} smoothness={2} castShadow receiveShadow>
+    <meshStandardMaterial color={color} metalness={metal} roughness={rough} emissive={glow || '#000000'} emissiveIntensity={glow ? .8 : 0} />
+  </RoundedBox>;
+}
+
+function ScreenTexture() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 560;
+    const ctx = canvas.getContext('2d')!;
+    const bg = ctx.createLinearGradient(0, 0, 1024, 560);
+    bg.addColorStop(0, '#142a3e');
+    bg.addColorStop(1, '#07101b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1024, 560);
+    ctx.strokeStyle = '#244054';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 1024; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke(); }
+    for (let y = 0; y < 560; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke(); }
+    ctx.fillStyle = '#8adff0';
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText('DK / STUDIO', 36, 48);
+    ctx.fillStyle = '#628da6';
+    ctx.font = '18px monospace';
+    ctx.fillText('PORTFOLIO WORKSPACE', 36, 84);
+    ctx.strokeStyle = '#42647b';
+    ctx.strokeRect(32, 112, 480, 400);
+    ctx.fillStyle = '#c3eafa';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText('Dveej Kotiya', 60, 176);
+    ctx.fillStyle = '#8cb4c9';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('Developer & AI enthusiast', 60, 215);
+    ['AquaServe', 'MyPersonalAI', 'SmartBus'].forEach((label, i) => {
+      const y = 260 + i * 70;
+      ctx.fillStyle = '#1c3548';
+      ctx.fillRect(60, y, 420, 53);
+      ctx.fillStyle = '#73d6e7';
+      ctx.fillRect(60, y, 5, 53);
+      ctx.font = '20px monospace';
+      ctx.fillText(label, 83, y + 34);
+    });
+    const glow = ctx.createRadialGradient(758, 284, 12, 758, 284, 160);
+    glow.addColorStop(0, '#86ecff');
+    glow.addColorStop(.35, '#287d9c');
+    glow.addColorStop(1, '#132b40');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(758, 284, 130, 0, Math.PI * 2); ctx.fill();
+    [70, 88, 108, 140, 153].forEach(r => {
+      ctx.strokeStyle = '#75d9ed'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(758, 284, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.fillStyle = '#a8efff'; ctx.font = '18px monospace'; ctx.fillText('CORE ONLINE', 678, 480);
+    const result = new THREE.CanvasTexture(canvas);
+    result.colorSpace = THREE.SRGBColorSpace;
+    return result;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
+}
+
+function Monitor({ onSelect }: { onSelect: () => void }) {
+  const texture = ScreenTexture();
+  return <group onClick={event => { event.stopPropagation(); onSelect(); }}>
+    <Box at={[0, 1.11, -.38]} size={[.8, .05, .43]} color="#282c36" metal={.7} />
+    <Box at={[0, 1.42, -.43]} size={[.13, .62, .12]} color="#333943" metal={.8} />
+    <Box at={[0, 1.94, -.44]} size={[1.88, 1.06, .13]} color="#171e29" metal={.7} radius={.06} />
+    <mesh position={[0, 1.95, -.367]}>
+      <planeGeometry args={[1.76, .94]} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
+    </mesh>
+    <Box at={[.79, 1.445, -.36]} size={[.045, .012, .012]} color="#78eaff" glow="#38bfe5" />
+  </group>;
+}
+
+function Keyboard() {
+  return <group position={[0, 1.11, .32]}>
+    <Box at={[0, 0, 0]} size={[1.25, .055, .39]} color="#20242c" metal={.55} />
+    {Array.from({ length: 4 }, (_, row) => Array.from({ length: 12 }, (_, col) =>
+      <mesh key={`${row}-${col}`} position={[-.55 + col * .1, .045, -.14 + row * .085]}>
+        <boxGeometry args={[.078, .026, .062]} />
+        <meshStandardMaterial color={col % 4 === 0 ? '#a54035' : '#39414c'} emissive={col % 4 === 0 ? '#6d2119' : '#102c35'} emissiveIntensity={.45} />
+      </mesh>
+    ))}
+  </group>;
+}
+
+function Speaker({ x }: { x: number }) {
+  return <group position={[x, 1.39, -.42]}>
+    <Box at={[0, 0, 0]} size={[.28, .56, .28]} color="#252731" radius={.045} />
+    {[.12, -.12].map(y => <group key={y} position={[0, y, .145]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[.09, .09, .018, 24]} /><meshStandardMaterial color="#111821" metalness={.5} /></mesh>
+      <mesh><torusGeometry args={[.073, .009, 8, 24]} /><meshStandardMaterial color="#e39450" emissive="#a34b22" emissiveIntensity={.3} /></mesh>
+    </group>)}
+  </group>;
+}
+
+function Chair({ onSelect }: { onSelect: () => void }) {
+  return <group position={[0, 0, 1.55]} onClick={event => { event.stopPropagation(); onSelect(); }}>
+    <mesh position={[0, .35, 0]} castShadow><cylinderGeometry args={[.07, .09, .48, 16]} /><meshStandardMaterial color="#60646c" metalness={.8} roughness={.3} /></mesh>
+    {Array.from({ length: 5 }, (_, i) => <group key={i} rotation={[0, i * Math.PI * 2 / 5, 0]}>
+      <Box at={[0, .15, .25]} size={[.075, .07, .52]} color="#292d35" metal={.7} />
+      <mesh position={[0, .08, .48]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[.075, .075, .07, 16]} /><meshStandardMaterial color="#161a21" /></mesh>
+    </group>)}
+    <Box at={[0, .62, 0]} size={[.73, .15, .68]} color="#242932" radius={.07} />
+    <Box at={[0, .7, 0]} size={[.64, .045, .58]} color="#71332d" radius={.02} />
+    <group position={[0, 1.06, .31]} rotation={[.12, 0, 0]}>
+      <Box at={[0, 0, 0]} size={[.68, .86, .12]} color="#252a34" radius={.06} />
+      <Box at={[0, .01, -.07]} size={[.53, .71, .055]} color="#78362f" radius={.025} />
+      <Box at={[0, .48, 0]} size={[.45, .19, .14]} color="#30343d" radius={.06} />
+    </group>
+    {[-.43, .43].map(x => <group key={x}>
+      <Box at={[x, .77, .08]} size={[.055, .3, .055]} color="#3b4049" />
+      <Box at={[x, .93, .01]} size={[.12, .06, .4]} color="#20252d" />
+    </group>)}
+  </group>;
+}
+
+function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
+  const ring = useRef<THREE.Mesh>(null);
+  const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  useFrame((_, delta) => { if (ring.current && !reducedMotion) ring.current.rotation.z += delta * .12; });
+  return <>
+    <ambientLight intensity={1.15} />
+    <directionalLight position={[4, 8, 5]} intensity={2.1} castShadow shadow-mapSize={[1024, 1024]} />
+    <pointLight position={[-2, 2.5, 1]} intensity={18} color="#df5640" distance={7} />
+    <pointLight position={[1, 3, -2]} intensity={24} color="#42bce8" distance={7} />
+    <Box at={[0, -.17, 0]} size={[5.8, .28, 4.8]} color="#24252d" metal={.55} radius={.13} />
+    <Box at={[0, -.31, 0]} size={[5.6, .07, 4.6]} color="#823a30" metal={.7} radius={.03} />
+    <gridHelper args={[4.6, 18, '#684333', '#343039']} position={[0, -.022, 0]} />
+    <Box at={[0, 1.02, 0]} size={[3.45, .13, 1.34]} color="#623b2c" metal={.25} rough={.38} radius={.07} />
+    <Box at={[0, .94, 0]} size={[3.4, .045, 1.3]} color="#ae5537" metal={.65} />
+    {[-1.45, 1.45].map(x => <group key={x}>
+      <Box at={[x, .49, 0]} size={[.13, .9, 1.03]} color="#292b34" metal={.7} />
+      <Box at={[x, .08, 0]} size={[.32, .09, 1.13]} color="#33343c" metal={.7} />
+    </group>)}
+    <Monitor onSelect={() => onSelect('projects')} />
+    <Speaker x={-1.27} /><Speaker x={1.27} />
+    <group onClick={event => { event.stopPropagation(); onSelect('skills'); }}><Keyboard /></group>
+    <group position={[1.04, 1.12, .34]} onClick={event => { event.stopPropagation(); onSelect('skills'); }}>
+      <mesh scale={[.105, .065, .17]} castShadow><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color="#272d37" metalness={.6} roughness={.3} /></mesh>
+      <Box at={[0, .061, -.035]} size={[.018, .012, .05]} color="#73d9eb" glow="#3b9ebc" />
+    </group>
+    <Chair onSelect={() => onSelect('about')} />
+    <group position={[-2.15, .05, -.9]} onClick={event => { event.stopPropagation(); onSelect('contact'); }}>
+      <mesh position={[0, .11, 0]} castShadow><cylinderGeometry args={[.25, .29, .2, 32]} /><meshStandardMaterial color="#36313a" metalness={.7} /></mesh>
+      <mesh ref={ring} position={[0, .51, 0]} rotation={[0, .2, 0]}><torusGeometry args={[.25, .018, 10, 48]} /><meshStandardMaterial color="#80dcf2" emissive="#39a8cc" emissiveIntensity={1.5} /></mesh>
+      <mesh position={[0, .51, 0]}><icosahedronGeometry args={[.11, 1]} /><meshStandardMaterial color="#8ce6fc" emissive="#207eac" emissiveIntensity={1} wireframe /></mesh>
+    </group>
+  </>;
+}
+
+function CameraControls({ resetKey }: { resetKey: number }) {
+  const controls = useRef<OrbitControlsType>(null);
+  useEffect(() => { if (resetKey > 0) controls.current?.reset(); }, [resetKey]);
+  return <OrbitControls ref={controls} makeDefault target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
+}
+
+export function StudioScene({ onSelect, resetKey }: { onSelect: (station: Station) => void; resetKey: number }) {
+  return <Canvas shadows dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
+    <Studio onSelect={onSelect} />
+    <CameraControls resetKey={resetKey} />
+  </Canvas>;
+}

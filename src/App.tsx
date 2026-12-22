@@ -1,170 +1,107 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Github, Mail } from 'lucide-react';
-import { AIConsole } from './AIConsole';
-import { ProjectIllustration } from './ProjectIllustration';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, BriefcaseBusiness, CircleHelp, Github, GraduationCap, Mail, Maximize, MousePointer2, RotateCcw, UserRound, X } from 'lucide-react';
+import type { Station } from './StudioScene';
 
-const projects = [
-  {
-    title: 'AquaServe',
-    category: 'Mobile application',
-    description: 'A digital water delivery concept connecting customers, station owners, and drivers through subscriptions, orders, and wallet features.',
-    tags: ['Flutter', 'Kotlin', 'MongoDB'],
-    url: 'https://github.com/DveejKotiya/AquaServe-sem-6',
-    art: 'water',
-  },
-  {
-    title: 'MyPersonalAI',
-    category: 'Local AI assistant',
-    description: 'A privacy first personal assistant with voice interaction, long term memory, desktop tools, and a system tray interface.',
-    tags: ['Python', 'Ollama', 'SQLite'],
-    url: 'https://github.com/DveejKotiya/MyPersonalAI',
-    art: 'ai',
-  },
-  {
-    title: 'SmartBusFaceRecognition',
-    category: 'Computer vision',
-    description: 'A bus entry prototype combining live face recognition, liveness checks, and digital pass and route verification.',
-    tags: ['Python', 'PyTorch', 'OpenCV', 'Streamlit'],
-    url: 'https://github.com/DveejKotiya/SmartBusFaceRecognition',
-    art: 'transit',
-  },
+const StudioScene = lazy(() => import('./StudioScene').then(module => ({ default: module.StudioScene })));
+
+const stations = [
+  { id: 'projects', title: 'Projects', icon: BriefcaseBusiness, hint: 'Monitor' },
+  { id: 'about', title: 'About', icon: UserRound, hint: 'Chair' },
+  { id: 'skills', title: 'Skills', icon: GraduationCap, hint: 'Desk' },
+  { id: 'contact', title: 'Contact', icon: Mail, hint: 'Hologram' },
 ] as const;
 
-const skills = [
-  { title: 'Languages', items: ['Python', 'Kotlin', 'Java', 'JavaScript', 'C++'] },
-  { title: 'AI & development', items: ['PyTorch', 'Ollama', 'OpenCV', 'Streamlit', 'React', 'Flutter', 'HTML', 'CSS'] },
-  { title: 'Tools & data', items: ['Git', 'GitHub', 'VS Code', 'Android Studio', 'MongoDB', 'SQLite'] },
+const projects = [
+  { title: 'AquaServe', description: 'A water delivery concept connecting customers, station owners, and drivers.', tags: 'Flutter · Kotlin · MongoDB', url: 'https://github.com/DveejKotiya/AquaServe-sem-6' },
+  { title: 'MyPersonalAI', description: 'A local personal assistant with voice interaction, memory, and desktop tools.', tags: 'Python · Ollama · SQLite', url: 'https://github.com/DveejKotiya/MyPersonalAI' },
+  { title: 'SmartBusFaceRecognition', description: 'A computer vision prototype for bus entry and digital pass verification.', tags: 'Python · PyTorch · OpenCV', url: 'https://github.com/DveejKotiya/SmartBusFaceRecognition' },
 ];
 
-function HeroArtwork() {
-  return (
-    <div className="hero-art" aria-hidden="true">
-      <svg className="hero-lines" viewBox="0 0 480 420" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <pattern id="hero-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e7bc78" strokeOpacity=".15" strokeWidth="1" />
-          </pattern>
-          <radialGradient id="core-glow"><stop stopColor="#fff" /><stop offset=".24" stopColor="#b5f5ff" /><stop offset=".55" stopColor="#39badc" stopOpacity=".7" /><stop offset="1" stopColor="#39badc" stopOpacity="0" /></radialGradient>
-          <linearGradient id="core-metal" x2="1" y2="1"><stop stopColor="#ffe0a2" /><stop offset=".45" stopColor="#ad7035" /><stop offset="1" stopColor="#f3c37c" /></linearGradient>
-        </defs>
-        <rect width="480" height="420" fill="url(#hero-grid)" />
-        <g transform="translate(240 210)">
-          <circle r="138" fill="url(#core-glow)" opacity=".38" />
-          {[103, 112, 126, 145, 164].map(r => <circle key={r} r={r} fill="none" stroke="#d9a665" strokeOpacity=".35" />)}
-          {Array.from({ length: 48 }, (_, i) => <path key={i} d={`M 0 -${i % 4 === 0 ? 132 : 137} V -145`} transform={`rotate(${i * 7.5})`} stroke="#e5b570" strokeOpacity={i % 4 === 0 ? '.85' : '.4'} strokeWidth={i % 4 === 0 ? 2 : 1} />)}
-          <circle r="98" fill="#160e10" stroke="url(#core-metal)" strokeWidth="7" />
-          <circle r="88" fill="none" stroke="#65d9f0" strokeWidth="2" />
-          {Array.from({ length: 12 }, (_, i) => <path key={i} d="M -11 -81 L 11 -81 L 8 -65 L -8 -65 Z" transform={`rotate(${i * 30})`} fill="#8beaff" stroke="#d1faff" strokeWidth="1" />)}
-          <circle r="60" fill="#183b47" stroke="#baf5ff" strokeWidth="2" />
-          <circle r="56" fill="url(#core-glow)" />
-          <circle r="36" fill="none" stroke="#e2fcff" strokeWidth="1.5" />
-          <circle r="21" fill="#d9fbff" />
-        </g>
-      </svg>
-      <div className="art-top"><span>DK / PORTFOLIO</span><span>CORE 01</span></div>
-      <div className="art-bottom"><span>CREATIVE SYSTEMS</span><span>ONLINE</span></div>
-    </div>
-  );
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed ? <div className="scene-fallback"><CircleHelp size={34} /><h2>3D view unavailable</h2><p>Use the portfolio buttons below to explore.</p></div> : this.props.children;
+  }
 }
 
+function StationContent({ station }: { station: Station }) {
+  if (station === 'projects') return <div className="panel-list">{projects.map(project => <article className="panel-item" key={project.title}>
+    <p className="panel-tag">{project.tags}</p><h3>{project.title}</h3><p>{project.description}</p>
+    <a href={project.url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={15} /></a>
+  </article>)}</div>;
+  if (station === 'about') return <div className="panel-copy"><h3>Dveej Kotiya</h3><p>I’m an MSc student based in India, exploring AI and machine learning. I build practical experiences across web, mobile, and local AI.</p><p>I enjoy learning new technologies through hands-on projects.</p></div>;
+  if (station === 'skills') return <div className="panel-list">{[
+    ['Languages', 'Python, Kotlin, Java, JavaScript, C++'],
+    ['AI & development', 'PyTorch, Ollama, OpenCV, Streamlit, React, Flutter, HTML, CSS'],
+    ['Tools & data', 'Git, GitHub, VS Code, Android Studio, MongoDB, SQLite'],
+  ].map(([title, items]) => <article className="panel-item" key={title}><h3>{title}</h3><p>{items}</p></article>)}</div>;
+  return <div className="panel-copy"><h3>Let’s connect</h3><p>Have a project or opportunity in mind? Get in touch.</p>
+    <a href="mailto:dveej.professional@gmail.com"><Mail size={16} /> Email Dveej</a>
+    <a href="https://github.com/DveejKotiya" target="_blank" rel="noreferrer"><Github size={16} /> GitHub profile <ArrowUpRight size={15} /></a>
+  </div>;
+}
 
 export function App() {
-  return (
-    <>
-      <header className="site-header">
-        <div className="header-inner wrap">
-          <a className="brand" href="#home" aria-label="Dveej Kotiya, home">
-            <span className="brand-mark">DK</span><span>Dveej Kotiya</span>
-          </a>
-          <nav aria-label="Main navigation">
-            <a href="#ai-lab">AI lab</a>
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a className="nav-contact" href="#contact">Contact <ArrowUpRight size={15} /></a>
-          </nav>
+  const [station, setStation] = useState<Station | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (station && !dialog.current?.open) dialog.current?.showModal();
+  }, [station]);
+
+  function openStation(next: Station) {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setStation(next);
+  }
+
+  function closeStation() {
+    setStation(null);
+    opener.current?.focus();
+  }
+
+  const selected = stations.find(item => item.id === station);
+
+  return <main className="studio-app">
+    <header className="studio-header">
+      <a className="studio-brand" href="#studio" aria-label="Dveej Kotiya studio"><span>DK</span><strong>Dveej Kotiya</strong></a>
+      <div className="studio-online"><i /> Studio online</div>
+    </header>
+
+    <section id="studio" className="studio-stage" aria-label="Interactive 3D portfolio studio">
+      <div className="studio-intro">
+        <p className="studio-kicker"><span /> Interactive portfolio</p>
+        <h1>Enter the<br /><em>studio.</em></h1>
+        <p className="studio-description">Explore my workspace in 3D. Select an object or use the controls below to discover my projects, background, and skills.</p>
+        <blockquote>“Sometimes you gotta run before you can walk.” <cite>— Tony Stark</cite></blockquote>
+      </div>
+      <div className="studio-canvas">
+        <SceneBoundary><Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} /></Suspense></SceneBoundary>
+      </div>
+      <div className="scene-tools">
+        <span><MousePointer2 size={15} /> Drag to rotate · Scroll to zoom</span>
+        <button type="button" onClick={() => setResetKey(key => key + 1)} aria-label="Reset camera view" title="Reset camera view"><RotateCcw size={17} /></button>
+      </div>
+    </section>
+
+    <nav className="studio-dock" aria-label="Portfolio stations">
+      {stations.map(({ id, title, icon: Icon, hint }) => <button key={id} type="button" onClick={() => openStation(id)}>
+        <Icon size={19} /><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight className="dock-arrow" size={14} />
+      </button>)}
+    </nav>
+    <footer className="studio-footer"><span><Maximize size={13} /> 360° workspace</span><span>© {new Date().getFullYear()} Dveej Kotiya</span></footer>
+
+    <dialog ref={dialog} className="station-dialog" onClose={closeStation} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }} aria-labelledby="station-title">
+      {selected && <div className="station-panel">
+        <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 id="station-title">{selected.title}</h2></div>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close station"><X size={20} /></button>
         </div>
-      </header>
-
-      <main id="home">
-        <section className="hero wrap">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> Developer portfolio</p>
-            <h1>Dveej Kotiya<span className="name-dot">.</span></h1>
-            <p className="hero-subtitle">Developer & AI enthusiast</p>
-            <p className="hero-description">I’m an MSc student exploring AI and machine learning. I build practical digital experiences across web, mobile, and local AI.</p>
-            <div className="hero-actions">
-              <a className="button button-dark" href="#work">Explore my work <ArrowDown size={17} /></a>
-              <a className="button button-light" href="mailto:dveej.professional@gmail.com">Get in touch <ArrowUpRight size={17} /></a>
-            </div>
-            <p className="hero-location"><span className="location-dot" /> Based in India</p>
-            <blockquote className="hero-quote">“I am Iron Man.” <cite>— Tony Stark</cite></blockquote>
-          </div>
-          <HeroArtwork />
-        </section>
-
-        <AIConsole />
-
-        <section id="work" className="section work-section">
-          <div className="wrap">
-            <div className="section-heading">
-              <div><p className="eyebrow">01 / Portfolio</p><h2>Selected projects</h2></div>
-              <a className="text-link" href="https://github.com/DveejKotiya" target="_blank" rel="noreferrer">GitHub profile <ArrowUpRight size={16} /></a>
-            </div>
-            <div className="project-grid">
-              {projects.map((project, index) => (
-                <article className="project-card" key={project.title}>
-                  <div className="project-art"><ProjectIllustration type={project.art} /></div>
-                  <div className="project-content">
-                    <p className="project-meta"><span>0{index + 1}</span> / {project.category}</p>
-                    <h3>{project.title}</h3>
-                    <p className="project-description">{project.description}</p>
-                    <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                    <a className="text-link project-link" href={project.url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={16} /></a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="about" className="section wrap about-section">
-          <div className="section-heading"><div><p className="eyebrow">02 / Background</p><h2>About me</h2></div></div>
-          <div className="about-grid">
-            <div><p className="about-lead">Curious mind.<br />Builder mindset.</p><blockquote className="about-quote">“Sometimes you gotta run before you can walk.” <cite>— Tony Stark</cite></blockquote></div>
-            <div className="about-copy">
-              <p>I’m an MSc student focused on AI and machine learning. I like learning technologies by applying them to practical projects, from mobile applications to data driven tools.</p>
-              <p>My goal is to keep improving as a developer and build things that are genuinely useful.</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="skills" className="section skills-section">
-          <div className="wrap">
-            <div className="section-heading"><div><p className="eyebrow">03 / Toolkit</p><h2>Skills & technology</h2></div></div>
-            <div className="skill-grid">
-              {skills.map(group => <div className="skill-group" key={group.title}>
-                <h3>{group.title}</h3>
-                <div className="tags">{group.items.map(item => <span key={item}>{item}</span>)}</div>
-              </div>)}
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="section wrap contact-section">
-          <div className="contact-panel">
-            <p className="eyebrow">04 / Contact</p>
-            <h2>Let’s connect.</h2>
-            <p>Have a project or opportunity in mind? Send me an email.</p>
-            <div className="contact-actions">
-              <a className="button button-white" href="mailto:dveej.professional@gmail.com"><Mail size={17} /> Email me <ArrowRight size={17} /></a>
-              <a className="contact-github" href="https://github.com/DveejKotiya" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowUpRight size={15} /></a>
-            </div>
-          </div>
-        </section>
-      </main>
-      <footer className="site-footer wrap"><span>© {new Date().getFullYear()} Dveej Kotiya</span><a href="#home">Back to top <ArrowUpRight size={14} /></a></footer>
-    </>
-  );
+        <StationContent station={selected.id} />
+      </div>}
+    </dialog>
+  </main>;
 }
 
 export default App;
