@@ -1,276 +1,190 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AMBIENT_PLAYLIST, DOCK_ZONES, ZoneId } from './data/portfolio';
-import {
-  ChatMessage,
-  INITIAL_JARVIS_MESSAGES,
-  generateJarvisReply,
-} from './data/jarvisChat';
-import {
-  ROOM_THEMES,
-  RoomCustomization,
-  RoomTheme,
-  THEME_ORDER,
-} from './data/themes';
-import { useGitHubStats } from './hooks/useGitHubStats';
-import { GamingRoomScene } from './components/scene/GamingRoomScene';
-import { FrameFocusId, InteractiveTarget } from './components/scene/InteractiveGroup';
-import { SceneErrorBoundary } from './components/scene/SceneErrorBoundary';
-import { ContextCard } from './components/hud/ContextCard';
-import { BottomDockBar } from './components/hud/BottomDockBar';
-import { StarkCustomizer } from './components/hud/StarkCustomizer';
+import { ArrowDown, ArrowRight, ArrowUpRight, Github, Mail } from 'lucide-react';
 
-const DEFAULT_CUSTOMIZATION: RoomCustomization = {
-  themeId: 'iron-man',
-  customAccent: null,
-  lampOn: true,
-  arcReactorBoost: true,
-  fanProfile: 'gaming',
-  suitFormation: 'cycle',
-  autoOrbit: false,
-};
+const projects = [
+  {
+    title: 'AquaServe',
+    category: 'Mobile application',
+    description: 'A digital water delivery concept connecting customers, station owners, and drivers through subscriptions, orders, and wallet features.',
+    tags: ['Flutter', 'Kotlin', 'MongoDB'],
+    url: 'https://github.com/DveejKotiya/AquaServe-sem-6',
+    art: 'water',
+  },
+  {
+    title: 'MyPersonalAI',
+    category: 'Local AI assistant',
+    description: 'A privacy first personal assistant with voice interaction, long term memory, desktop tools, and a system tray interface.',
+    tags: ['Python', 'Ollama', 'SQLite'],
+    url: 'https://github.com/DveejKotiya/MyPersonalAI',
+    art: 'ai',
+  },
+  {
+    title: 'SmartBusFaceRecognition',
+    category: 'Computer vision',
+    description: 'A bus entry prototype combining live face recognition, liveness checks, and digital pass and route verification.',
+    tags: ['Python', 'PyTorch', 'OpenCV', 'Streamlit'],
+    url: 'https://github.com/DveejKotiya/SmartBusFaceRecognition',
+    art: 'transit',
+  },
+] as const;
+
+const skills = [
+  { title: 'Languages', items: ['Python', 'Kotlin', 'Java', 'JavaScript', 'C++'] },
+  { title: 'AI & development', items: ['PyTorch', 'Ollama', 'OpenCV', 'Streamlit', 'React', 'Flutter', 'HTML', 'CSS'] },
+  { title: 'Tools & data', items: ['Git', 'GitHub', 'VS Code', 'Android Studio', 'MongoDB', 'SQLite'] },
+];
+
+function HeroArtwork() {
+  return (
+    <div className="hero-art" aria-hidden="true">
+      <svg className="hero-lines" viewBox="0 0 480 420" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="hero-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#a5bdf5" strokeOpacity=".18" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="480" height="420" fill="url(#hero-grid)" />
+        {Array.from({ length: 13 }, (_, i) => (
+          <ellipse key={i} cx="245" cy="208" rx={65 + i * 11} ry={47 + i * 10}
+            transform="rotate(-29 245 208)" fill="none" stroke="#b8ceff" strokeOpacity={0.18 + i * 0.018} strokeWidth="1" />
+        ))}
+        <path d="M34 210H446M240 32V388" stroke="#b8ceff" strokeOpacity=".34" strokeDasharray="3 5" />
+      </svg>
+      <div className="art-top"><span>DK / PORTFOLIO</span><span>FIG. 01</span></div>
+      <div className="monogram">D<span>K</span></div>
+      <div className="art-bottom"><span>DESIGN & DEVELOPMENT</span><span>INDIA</span></div>
+    </div>
+  );
+}
+
+function ProjectArtwork({ type }: { type: typeof projects[number]['art'] }) {
+  if (type === 'water') return (
+    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="180" fill="#c6e3eb" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d={`M -20 ${55 + i * 12} C 65 ${-5 + i * 12}, 124 ${120 + i * 8}, 210 ${53 + i * 10} S 326 ${15 + i * 12}, 390 ${48 + i * 10}`}
+          fill="none" stroke="#397e97" strokeWidth="1.5" opacity={0.35 + i * 0.045} />
+      ))}
+      <circle cx="272" cy="44" r="19" fill="#e8f4f4" />
+    </svg>
+  );
+  if (type === 'ai') return (
+    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="180" fill="#d9d7f0" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <ellipse key={i} cx="180" cy="90" rx={30 + i * 5} ry="68" transform={`rotate(${i * 15} 180 90)`}
+          fill="none" stroke="#6152a4" strokeWidth="1.2" opacity=".72" />
+      ))}
+      <circle cx="180" cy="90" r="5" fill="#6152a4" />
+    </svg>
+  );
+  return (
+    <svg viewBox="0 0 360 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="180" fill="#e5d8bd" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <path key={i} d={`M ${35 + i * 26} 180 L ${125 + i * 15} 0`} stroke="#9b6c39" strokeWidth="1.5" fill="none" />
+      ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} d={`M 68 ${18 + i * 21} H 300`} stroke="#9b6c39" strokeWidth="1" opacity=".5" />
+      ))}
+      <circle cx="208" cy="83" r="25" fill="#e5d8bd" stroke="#885a2f" strokeWidth="2" />
+      <circle cx="208" cy="83" r="9" fill="#885a2f" />
+    </svg>
+  );
+}
 
 export function App() {
-  const [customization, setCustomization] = useState<RoomCustomization>(DEFAULT_CUSTOMIZATION);
-  const [customizerOpen, setCustomizerOpen] = useState(false);
-
-  const [activeZone, setActiveZone] = useState<ZoneId>('overview');
-  const [focusedFrame, setFocusedFrame] = useState<FrameFocusId | null>(null);
-  const [cardOpen, setCardOpen] = useState(false);
-  const [focusNonce, setFocusNonce] = useState(0);
-  const [hoveredTarget, setHoveredTarget] = useState<InteractiveTarget | null>(null);
-  const [hasInteracted, setHasInteracted] = useState(false);
-
-  const [trackIndex, setTrackIndex] = useState(0);
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
-  const [musicVolume, setMusicVolume] = useState(0.6);
-  const [selectedProjectIdx, setSelectedProjectIdx] = useState(0);
-  const [jarvisMessages, setJarvisMessages] = useState<ChatMessage[]>(INITIAL_JARVIS_MESSAGES);
-  const nextMsgIdRef = useRef(2);
-
-  const { stats, source: statsSource } = useGitHubStats();
-  const baseTheme = ROOM_THEMES[customization.themeId];
-  const currentTrack = AMBIENT_PLAYLIST[trackIndex];
-
-  const effectiveTheme: RoomTheme = useMemo(() => {
-    if (!customization.customAccent) return baseTheme;
-    const accent = customization.customAccent;
-    return {
-      ...baseTheme,
-      rgbPrimary: accent,
-      signColor: accent,
-      pcFanColor: accent,
-      hexColors: [accent, baseTheme.rgbSecondary, baseTheme.rgbTertiary],
-    };
-  }, [baseTheme, customization.customAccent]);
-
-  const uiAccent = customization.customAccent ?? effectiveTheme.rgbPrimary;
-  const uiGlow = `${uiAccent}73`;
-
-  const handleToggleLamp = useCallback(() => {
-    setCustomization((prev) => ({ ...prev, lampOn: !prev.lampOn }));
-  }, []);
-
-  const handleToggleArc = useCallback(() => {
-    setCustomization((prev) => ({ ...prev, arcReactorBoost: !prev.arcReactorBoost }));
-  }, []);
-
-  const handleToggleOrbit = useCallback(() => {
-    setCustomization((prev) => ({ ...prev, autoOrbit: !prev.autoOrbit }));
-  }, []);
-
-  const handleCycleTheme = useCallback(() => {
-    setCustomization((prev) => {
-      const idx = THEME_ORDER.indexOf(prev.themeId);
-      return { ...prev, themeId: THEME_ORDER[(idx + 1) % THEME_ORDER.length] };
-    });
-  }, []);
-
-  const handleSelectZone = useCallback((zone: ZoneId) => {
-    setHasInteracted(true);
-    setFocusedFrame(null);
-    setActiveZone(zone);
-    setFocusNonce((n) => n + 1);
-    setCardOpen(zone === 'activity' || zone === 'about' || zone === 'contact');
-  }, []);
-
-  const handleTogglePlayMusic = useCallback(() => {
-    setIsPlayingMusic((p) => !p);
-  }, []);
-
-  const handleNextTrack = useCallback(() => {
-    setTrackIndex((i) => (i + 1) % AMBIENT_PLAYLIST.length);
-  }, []);
-
-  const handleSendJarvisMessage = useCallback(
-    (rawText: string) => {
-      const clean = rawText.trim();
-      if (!clean) return;
-      const reply = generateJarvisReply(clean, {
-        onSelectZone: handleSelectZone,
-        onToggleLamp: handleToggleLamp,
-        onCycleTheme: handleCycleTheme,
-      });
-      setJarvisMessages((prev) => [
-        ...prev,
-        { id: nextMsgIdRef.current++, role: 'user', text: clean },
-        { id: nextMsgIdRef.current++, role: 'ai', text: reply },
-      ]);
-    },
-    [handleCycleTheme, handleSelectZone, handleToggleLamp]
-  );
-
-  const handleActivateTarget = useCallback(
-    (target: InteractiveTarget) => {
-      setHasInteracted(true);
-      if (target.kind === 'zone') {
-        handleSelectZone(target.id);
-      } else if (target.kind === 'frame') {
-        setFocusedFrame(target.id);
-        setActiveZone(target.id === 'robotics-screen' ? 'arcade' : 'about');
-        setFocusNonce((n) => n + 1);
-        setCardOpen(false);
-      } else if (target.id === 'toggle-lamp') {
-        handleToggleLamp();
-      } else if (target.id === 'cycle-rgb') {
-        handleCycleTheme();
-      } else if (target.id === 'toggle-music') {
-        handleTogglePlayMusic();
-      } else if (target.id === 'toggle-arc') {
-        handleToggleArc();
-      }
-    },
-    [handleCycleTheme, handleSelectZone, handleToggleArc, handleToggleLamp, handleTogglePlayMusic]
-  );
-
-  // Hotkeys: 1-8 zones, L = lamp, R = Hero theme, A = Arc Reactor boost, C = Customizer
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-      ) {
-        return;
-      }
-      const num = Number(e.key);
-      if (num >= 1 && num <= DOCK_ZONES.length) {
-        handleSelectZone(DOCK_ZONES[num - 1]);
-        return;
-      }
-      if (e.code === 'KeyL') {
-        handleToggleLamp();
-      } else if (e.code === 'KeyR') {
-        handleCycleTheme();
-      } else if (e.code === 'KeyA') {
-        handleToggleArc();
-      } else if (e.code === 'KeyC') {
-        setCustomizerOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleCycleTheme, handleSelectZone, handleToggleArc, handleToggleLamp]);
-
   return (
-    <main
-      className="room-fullscreen"
-      aria-label="Avengers HQ 3D Interactive Gaming Workspace"
-      onPointerDown={() => {
-        if (!hasInteracted) setHasInteracted(true);
-      }}
-      style={
-        {
-          '--ui-accent': uiAccent,
-          '--ui-accent-glow': uiGlow,
-          '--theme-primary': effectiveTheme.rgbPrimary,
-          '--theme-secondary': effectiveTheme.rgbSecondary,
-        } as React.CSSProperties
-      }
-    >
-      <SceneErrorBoundary>
-        <Suspense
-          fallback={
-            <div className="room-fallback-poster">
-              <div className="fallback-spinner" />
-              <span className="fallback-text">Initializing Dveej 3D HQ...</span>
+    <>
+      <header className="site-header">
+        <div className="header-inner wrap">
+          <a className="brand" href="#home" aria-label="Dveej Kotiya, home">
+            <span className="brand-mark">DK</span><span>Dveej Kotiya</span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="#work">Work</a>
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a className="nav-contact" href="#contact">Contact <ArrowUpRight size={15} /></a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="home">
+        <section className="hero wrap">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-line" /> Developer portfolio</p>
+            <h1>Dveej Kotiya<span className="name-dot">.</span></h1>
+            <p className="hero-subtitle">Developer & AI enthusiast</p>
+            <p className="hero-description">I’m an MSc student exploring AI and machine learning. I build practical digital experiences across web, mobile, and local AI.</p>
+            <div className="hero-actions">
+              <a className="button button-dark" href="#work">Explore my work <ArrowDown size={17} /></a>
+              <a className="button button-light" href="mailto:dveej.professional@gmail.com">Get in touch <ArrowUpRight size={17} /></a>
             </div>
-          }
-        >
-          <div className="experience ready">
-            <GamingRoomScene
-              theme={effectiveTheme}
-              lampOn={customization.lampOn}
-              arcReactorBoost={customization.arcReactorBoost}
-              fanProfile={customization.fanProfile}
-              suitFormation={customization.suitFormation}
-              onChangeSuitFormation={(mode) =>
-                setCustomization((prev) => ({ ...prev, suitFormation: mode }))
-              }
-              autoOrbit={customization.autoOrbit}
-              stats={stats}
-              currentTrack={currentTrack}
-              isPlayingMusic={isPlayingMusic}
-              musicVolume={musicVolume}
-              onTogglePlayMusic={handleTogglePlayMusic}
-              onNextTrack={handleNextTrack}
-              onMusicVolumeChange={setMusicVolume}
-              activeZone={activeZone}
-              focusedFrame={focusedFrame}
-              focusNonce={focusNonce}
-              selectedProjectIdx={selectedProjectIdx}
-              onSelectProject={setSelectedProjectIdx}
-              onSelectZone={handleSelectZone}
-              jarvisMessages={jarvisMessages}
-              onSendJarvisMessage={handleSendJarvisMessage}
-              hoveredTarget={hoveredTarget}
-              onHoverChange={setHoveredTarget}
-              onActivate={handleActivateTarget}
-            />
+            <p className="hero-location"><span className="location-dot" /> Based in India</p>
           </div>
-        </Suspense>
-      </SceneErrorBoundary>
+          <HeroArtwork />
+        </section>
 
-      <StarkCustomizer
-        open={customizerOpen}
-        customization={customization}
-        effectiveTheme={effectiveTheme}
-        onToggleOpen={() => setCustomizerOpen((v) => !v)}
-        onChange={setCustomization}
-        onReset={() => setCustomization(DEFAULT_CUSTOMIZATION)}
-      />
+        <section id="work" className="section work-section">
+          <div className="wrap">
+            <div className="section-heading">
+              <div><p className="eyebrow">01 / Portfolio</p><h2>Selected projects</h2></div>
+              <a className="text-link" href="https://github.com/DveejKotiya" target="_blank" rel="noreferrer">GitHub profile <ArrowUpRight size={16} /></a>
+            </div>
+            <div className="project-grid">
+              {projects.map((project, index) => (
+                <article className="project-card" key={project.title}>
+                  <div className="project-art"><ProjectArtwork type={project.art} /></div>
+                  <div className="project-content">
+                    <p className="project-meta"><span>0{index + 1}</span> / {project.category}</p>
+                    <h3>{project.title}</h3>
+                    <p className="project-description">{project.description}</p>
+                    <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+                    <a className="text-link project-link" href={project.url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={16} /></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <ContextCard
-        activeZone={activeZone}
-        isOpen={cardOpen}
-        stats={stats}
-        statsSource={statsSource}
-        theme={effectiveTheme}
-        selectedProjectIdx={selectedProjectIdx}
-        onSelectProject={setSelectedProjectIdx}
-        jarvisMessages={jarvisMessages}
-        onSendJarvisMessage={handleSendJarvisMessage}
-        onClose={() => setCardOpen(false)}
-        onReopen={() => setCardOpen(true)}
-        onSelectZone={handleSelectZone}
-      />
+        <section id="about" className="section wrap about-section">
+          <div className="section-heading"><div><p className="eyebrow">02 / Background</p><h2>About me</h2></div></div>
+          <div className="about-grid">
+            <p className="about-lead">Curious mind.<br />Builder mindset.</p>
+            <div className="about-copy">
+              <p>I’m an MSc student focused on AI and machine learning. I like learning technologies by applying them to practical projects, from mobile applications to data driven tools.</p>
+              <p>My goal is to keep improving as a developer and build things that are genuinely useful.</p>
+            </div>
+          </div>
+        </section>
 
-      <BottomDockBar
-        activeZone={activeZone}
-        hasInteracted={hasInteracted}
-        hoveredTarget={hoveredTarget}
-        currentTrack={currentTrack}
-        isPlayingMusic={isPlayingMusic}
-        musicVolume={musicVolume}
-        customization={customization}
-        onSelectZone={handleSelectZone}
-        onTogglePlayMusic={handleTogglePlayMusic}
-        onNextTrack={handleNextTrack}
-        onVolumeChange={setMusicVolume}
-        onToggleLamp={handleToggleLamp}
-        onToggleArc={handleToggleArc}
-        onToggleOrbit={handleToggleOrbit}
-      />
-    </main>
+        <section id="skills" className="section skills-section">
+          <div className="wrap">
+            <div className="section-heading"><div><p className="eyebrow">03 / Toolkit</p><h2>Skills & technology</h2></div></div>
+            <div className="skill-grid">
+              {skills.map(group => <div className="skill-group" key={group.title}>
+                <h3>{group.title}</h3>
+                <div className="tags">{group.items.map(item => <span key={item}>{item}</span>)}</div>
+              </div>)}
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="section wrap contact-section">
+          <div className="contact-panel">
+            <p className="eyebrow">04 / Contact</p>
+            <h2>Let’s connect.</h2>
+            <p>Have a project or opportunity in mind? Send me an email.</p>
+            <div className="contact-actions">
+              <a className="button button-white" href="mailto:dveej.professional@gmail.com"><Mail size={17} /> Email me <ArrowRight size={17} /></a>
+              <a className="contact-github" href="https://github.com/DveejKotiya" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowUpRight size={15} /></a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="site-footer wrap"><span>© {new Date().getFullYear()} Dveej Kotiya</span><a href="#home">Back to top <ArrowUpRight size={14} /></a></footer>
+    </>
   );
 }
 
