@@ -39,19 +39,27 @@ function HeroArtwork() {
       <svg className="hero-lines" viewBox="0 0 480 420" preserveAspectRatio="xMidYMid slice">
         <defs>
           <pattern id="hero-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#a5bdf5" strokeOpacity=".18" strokeWidth="1" />
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e7bc78" strokeOpacity=".15" strokeWidth="1" />
           </pattern>
+          <radialGradient id="core-glow"><stop stopColor="#fff" /><stop offset=".24" stopColor="#b5f5ff" /><stop offset=".55" stopColor="#39badc" stopOpacity=".7" /><stop offset="1" stopColor="#39badc" stopOpacity="0" /></radialGradient>
+          <linearGradient id="core-metal" x2="1" y2="1"><stop stopColor="#ffe0a2" /><stop offset=".45" stopColor="#ad7035" /><stop offset="1" stopColor="#f3c37c" /></linearGradient>
         </defs>
         <rect width="480" height="420" fill="url(#hero-grid)" />
-        {Array.from({ length: 13 }, (_, i) => (
-          <ellipse key={i} cx="245" cy="208" rx={65 + i * 11} ry={47 + i * 10}
-            transform="rotate(-29 245 208)" fill="none" stroke="#b8ceff" strokeOpacity={0.18 + i * 0.018} strokeWidth="1" />
-        ))}
-        <path d="M34 210H446M240 32V388" stroke="#b8ceff" strokeOpacity=".34" strokeDasharray="3 5" />
+        <g transform="translate(240 210)">
+          <circle r="138" fill="url(#core-glow)" opacity=".38" />
+          {[103, 112, 126, 145, 164].map(r => <circle key={r} r={r} fill="none" stroke="#d9a665" strokeOpacity=".35" />)}
+          {Array.from({ length: 48 }, (_, i) => <path key={i} d={`M 0 -${i % 4 === 0 ? 132 : 137} V -145`} transform={`rotate(${i * 7.5})`} stroke="#e5b570" strokeOpacity={i % 4 === 0 ? '.85' : '.4'} strokeWidth={i % 4 === 0 ? 2 : 1} />)}
+          <circle r="98" fill="#160e10" stroke="url(#core-metal)" strokeWidth="7" />
+          <circle r="88" fill="none" stroke="#65d9f0" strokeWidth="2" />
+          {Array.from({ length: 12 }, (_, i) => <path key={i} d="M -11 -81 L 11 -81 L 8 -65 L -8 -65 Z" transform={`rotate(${i * 30})`} fill="#8beaff" stroke="#d1faff" strokeWidth="1" />)}
+          <circle r="60" fill="#183b47" stroke="#baf5ff" strokeWidth="2" />
+          <circle r="56" fill="url(#core-glow)" />
+          <circle r="36" fill="none" stroke="#e2fcff" strokeWidth="1.5" />
+          <circle r="21" fill="#d9fbff" />
+        </g>
       </svg>
-      <div className="art-top"><span>DK / PORTFOLIO</span><span>FIG. 01</span></div>
-      <div className="monogram">D<span>K</span></div>
-      <div className="art-bottom"><span>DESIGN & DEVELOPMENT</span><span>INDIA</span></div>
+      <div className="art-top"><span>DK / PORTFOLIO</span><span>CORE 01</span></div>
+      <div className="art-bottom"><span>CREATIVE SYSTEMS</span><span>ONLINE</span></div>
     </div>
   );
 }
@@ -121,6 +129,7 @@ export function App() {
               <a className="button button-light" href="mailto:dveej.professional@gmail.com">Get in touch <ArrowUpRight size={17} /></a>
             </div>
             <p className="hero-location"><span className="location-dot" /> Based in India</p>
+            <blockquote className="hero-quote">“I am Iron Man.” <cite>— Tony Stark</cite></blockquote>
           </div>
           <HeroArtwork />
         </section>
@@ -151,7 +160,7 @@ export function App() {
         <section id="about" className="section wrap about-section">
           <div className="section-heading"><div><p className="eyebrow">02 / Background</p><h2>About me</h2></div></div>
           <div className="about-grid">
-            <p className="about-lead">Curious mind.<br />Builder mindset.</p>
+            <div><p className="about-lead">Curious mind.<br />Builder mindset.</p><blockquote className="about-quote">“Sometimes you gotta run before you can walk.” <cite>— Tony Stark</cite></blockquote></div>
             <div className="about-copy">
               <p>I’m an MSc student focused on AI and machine learning. I like learning technologies by applying them to practical projects, from mobile applications to data driven tools.</p>
               <p>My goal is to keep improving as a developer and build things that are genuinely useful.</p>

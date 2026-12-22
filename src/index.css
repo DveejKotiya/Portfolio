@@ -149,3 +149,44 @@ h2 { font-size: clamp(36px, 4.4vw, 61px); line-height: 1.05; letter-spacing: -.0
   :root { scroll-behavior: auto; }
   .button { transition: none; }
 }
+
+/* Crimson and gold portfolio theme */
+:root { color: #f4e8d2; background: #140d10; }
+.site-header { background: rgba(24, 12, 15, .96); border-color: #45252a; }
+.brand { color: #f7e6cb; }
+.brand-mark { color: #ffe1a7; background: linear-gradient(135deg, #a92b2c, #59151d); border: 1px solid #d49a59; }
+nav, .hero-description, .about-copy, .project-description { color: #c6b6a8; }
+nav a:hover, .text-link:hover, .site-footer a:hover, .nav-contact, .text-link { color: #ffcb83; }
+.hero { position: relative; }
+.eyebrow, .project-meta span, .about-lead { color: #e5ad68; }
+.eyebrow-line { background: #e5ad68; }
+h1, h2, h3 { color: #f9ead4; }
+.name-dot { color: #e95b43; }
+.hero-subtitle { color: #efba77; }
+.hero-location { color: #b9a79a; }
+.location-dot { background: #6cdbd7; box-shadow: 0 0 10px #57c8d9; }
+.button-dark { background: linear-gradient(135deg, #bd3934, #852027); color: #fff0d6; border: 1px solid #d85c45; }
+.button-dark:hover { background: #b83231; }
+.button-light { color: #f2d7ae; border-color: #76503d; }
+.button-light:hover { background: #2d191c; }
+.hero-art { background: radial-gradient(ellipse at 50% 48%, #592328 0%, #30151b 48%, #1a1015 100%); border: 1px solid #8c5537; box-shadow: 0 16px 48px #0006, inset 0 0 45px #a932281c; }
+.art-top, .art-bottom { color: #e6b779; }
+.hero-quote, .about-quote { margin: 22px 0 0; padding-left: 14px; border-left: 2px solid #c98b4b; color: #e4c59a; font-family: Georgia, "Times New Roman", serif; font-style: italic; line-height: 1.5; }
+.hero-quote cite, .about-quote cite { font: 600 11px/1.5 ui-sans-serif, system-ui, sans-serif; color: #b89b82; white-space: nowrap; }
+.work-section, .skills-section { background: #1b1014; border-color: #45252a; }
+.project-card, .skill-group { background: #25171a; border-color: #513038; }
+.project-card { transition: border-color .2s ease, transform .2s ease; }
+.project-card:hover { border-color: #b67847; transform: translateY(-3px); }
+.project-art { background: #361c22; }
+.project-art svg { filter: sepia(.65) saturate(1.25) brightness(.75); }
+.project-meta, .site-footer { color: #bca393; }
+.tags span { color: #e3c49f; background: #321e21; border-color: #5a3938; }
+.about-grid, .site-footer { border-color: #45252a; }
+.contact-panel { background: radial-gradient(ellipse at 95% 0%, #9c3029, transparent 55%), linear-gradient(125deg, #581c24, #32151c); border: 1px solid #854833; }
+.contact-panel .eyebrow, .contact-panel > p:not(.eyebrow) { color: #f1c99c; }
+.button-white { color: #491b20; background: #f5d39b; }
+.contact-github { color: #ffe3b4; }
+a:focus-visible { outline-color: #74ddf0; }
+@media (prefers-reduced-motion: reduce) {
+  .project-card { transition: none; }
+}
