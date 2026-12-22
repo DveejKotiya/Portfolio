@@ -75,7 +75,7 @@ export function App() {
         <p className="studio-kicker"><span /> Interactive portfolio</p>
         <h1>Enter the<br /><em>studio.</em></h1>
         <p className="studio-description">Explore my workspace in 3D. Select an object or use the controls below to discover my projects, background, and skills.</p>
-        <blockquote>“Sometimes you gotta run before you can walk.” <cite>— Tony Stark</cite></blockquote>
+        <blockquote>“Focus &amp; Faith” <cite>— Dveej Kotiya</cite></blockquote>
       </div>
       <div className="studio-canvas">
         <SceneBoundary><Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} /></Suspense></SceneBoundary>
