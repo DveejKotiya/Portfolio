@@ -176,8 +176,8 @@ function CameraControls({ resetKey }: { resetKey: number }) {
   return <OrbitControls ref={controls} makeDefault target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
 }
 
-export function StudioScene({ onSelect, resetKey }: { onSelect: (station: Station) => void; resetKey: number }) {
-  return <Canvas shadows dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
+export function StudioScene({ onSelect, resetKey, active }: { onSelect: (station: Station) => void; resetKey: number; active: boolean }) {
+  return <Canvas shadows frameloop={active ? 'always' : 'never'} dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
     <Studio onSelect={onSelect} />
     <CameraControls resetKey={resetKey} />
   </Canvas>;

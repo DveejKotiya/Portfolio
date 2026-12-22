@@ -53,8 +53,14 @@ button, h1, h2, h3, p, blockquote { margin: 0; }
 .studio-footer { min-height: 38px; border-top: 1px solid #ffffff12; color: #a48e85; font-size: 10px; letter-spacing: .08em; }
 .studio-footer span:first-child { display: inline-flex; align-items: center; gap: 6px; }
 .scene-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #d2b9a6; }
-.station-dialog { position: fixed; width: min(560px, calc(100% - 32px)); max-height: min(80svh, 760px); padding: 0; color: #e8d7c7; background: #21171e; border: 1px solid #82563f; border-radius: 18px; box-shadow: 0 24px 90px #0009; }
-.station-dialog::backdrop { background: #100a10b8; backdrop-filter: blur(5px); }
+.studio-screen { position: absolute; inset: 20px clamp(20px, 4.5vw, 74px) 20px 38%; overflow: auto; overscroll-behavior: contain; color: #e8d7c7; background: linear-gradient(145deg, #2a1a23, #1b141c); border: 1px solid #82563f; border-radius: 18px; box-shadow: 0 18px 60px #0006, inset 0 0 30px #bd67400b; scrollbar-color: #78513e #21171e; }
+.screen-toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: #281922; border-bottom: 1px solid #56343a; }
+.screen-toolbar span, .screen-toolbar button { display: inline-flex; align-items: center; gap: 8px; }
+.screen-toolbar span { color: #a2dce6; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.screen-toolbar i { width: 7px; height: 7px; border-radius: 50%; background: #79dce8; box-shadow: 0 0 9px #48c9e5; }
+.screen-toolbar button { padding: 7px 10px; color: #f1c49a; background: #352129; border: 1px solid #67433a; border-radius: 8px; font-size: 12px; }
+.studio-dock button[aria-pressed="true"] { border-color: #e3a66a; background: #3c252b; }
+.panel-header h2:focus { outline: none; }
 .station-panel { padding: clamp(20px, 4vw, 34px); }
 .panel-header { display: flex; align-items: start; justify-content: space-between; margin-bottom: 24px; }
 .panel-header h2 { margin-top: 8px; font: 400 43px/1 Georgia, "Times New Roman", serif; letter-spacing: -.055em; color: #f8e2c4; }
@@ -76,6 +82,8 @@ button, h1, h2, h3, p, blockquote { margin: 0; }
   .studio-description { max-width: 560px; font-size: 14px; line-height: 1.5; }
   .studio-intro blockquote { display: none; }
   .studio-canvas { position: relative; inset: auto; width: 100%; height: clamp(270px, 57vw, 430px); }
+  .studio-canvas[hidden] { display: none; }
+  .studio-screen { position: relative; inset: auto; margin: 20px 16px 14px; max-height: 65svh; min-height: 260px; }
   .scene-tools { position: relative; right: auto; bottom: auto; justify-content: flex-end; margin: -8px 20px 12px; }
   .studio-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .studio-dock button { min-height: 58px; padding: 9px 12px; }

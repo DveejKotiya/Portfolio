@@ -45,21 +45,32 @@ function StationContent({ station }: { station: Station }) {
 export function App() {
   const [station, setStation] = useState<Station | null>(null);
   const [resetKey, setResetKey] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const screenHeading = useRef<HTMLHeadingElement>(null);
+  const screen = useRef<HTMLElement>(null);
+  const dock = useRef<HTMLElement>(null);
+  const previousStation = useRef<Station | null>(null);
 
   useEffect(() => {
-    if (station && !dialog.current?.open) dialog.current?.showModal();
+    if (station) {
+      if (screen.current) {
+        screen.current.scrollTop = 0;
+        if (window.matchMedia('(max-width: 760px)').matches) screen.current.scrollIntoView({ block: 'nearest' });
+      }
+      screenHeading.current?.focus({ preventScroll: true });
+    } else if (previousStation.current) {
+      dock.current?.querySelector<HTMLButtonElement>(`[data-station="${previousStation.current}"]`)?.focus();
+    }
+    previousStation.current = station;
   }, [station]);
 
   function openStation(next: Station) {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (next === station) {
+      screen.current?.scrollTo({ top: 0 });
+      screenHeading.current?.focus({ preventScroll: true });
+      if (window.matchMedia('(max-width: 760px)').matches) screen.current?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     setStation(next);
-  }
-
-  function closeStation() {
-    setStation(null);
-    opener.current?.focus();
   }
 
   const selected = stations.find(item => item.id === station);
@@ -77,30 +88,31 @@ export function App() {
         <p className="studio-description">Explore my workspace in 3D. Select an object or use the controls below to discover my projects, background, and skills.</p>
         <blockquote>“Focus &amp; Faith” <cite>— Dveej Kotiya</cite></blockquote>
       </div>
-      <div className="studio-canvas">
-        <SceneBoundary><Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} /></Suspense></SceneBoundary>
+      <div className="studio-canvas" hidden={!!station}>
+        <SceneBoundary><Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} active={!station} /></Suspense></SceneBoundary>
       </div>
-      <div className="scene-tools">
+      {selected && <section ref={screen} className="studio-screen" aria-labelledby="station-title">
+        <div className="screen-toolbar"><span><i /> Studio display</span>
+          <button type="button" onClick={() => setStation(null)}><X size={16} /> 3D view</button>
+        </div>
+        <div className="station-panel">
+          <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 ref={screenHeading} tabIndex={-1} id="station-title">{selected.title}</h2></div></div>
+          <StationContent station={selected.id} />
+        </div>
+      </section>}
+      {!station && <div className="scene-tools">
         <span><MousePointer2 size={15} /> Drag to rotate · Scroll to zoom</span>
         <button type="button" onClick={() => setResetKey(key => key + 1)} aria-label="Reset camera view" title="Reset camera view"><RotateCcw size={17} /></button>
-      </div>
+      </div>}
     </section>
 
-    <nav className="studio-dock" aria-label="Portfolio stations">
-      {stations.map(({ id, title, icon: Icon, hint }) => <button key={id} type="button" onClick={() => openStation(id)}>
+    <nav ref={dock} className="studio-dock" aria-label="Portfolio stations">
+      {stations.map(({ id, title, icon: Icon, hint }) => <button key={id} type="button" data-station={id} aria-pressed={station === id} onClick={() => openStation(id)}>
         <Icon size={19} /><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight className="dock-arrow" size={14} />
       </button>)}
     </nav>
     <footer className="studio-footer"><span><Maximize size={13} /> 360° workspace</span><span>© {new Date().getFullYear()} Dveej Kotiya</span></footer>
 
-    <dialog ref={dialog} className="station-dialog" onClose={closeStation} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }} aria-labelledby="station-title">
-      {selected && <div className="station-panel">
-        <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 id="station-title">{selected.title}</h2></div>
-          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close station"><X size={20} /></button>
-        </div>
-        <StationContent station={selected.id} />
-      </div>}
-    </dialog>
   </main>;
 }
 
