@@ -17,12 +17,28 @@ const projects = [
   { title: 'SmartBusFaceRecognition', description: 'A computer vision prototype for bus entry and digital pass verification.', tags: 'Python · PyTorch · OpenCV', url: 'https://github.com/DveejKotiya/SmartBusFaceRecognition' },
 ];
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    return this.state.failed ? <div className="scene-fallback"><CircleHelp size={34} /><h2>3D view unavailable</h2><p>Use the portfolio buttons below to explore.</p></div> : this.props.children;
+    return this.state.failed ? this.props.fallback : this.props.children;
   }
+}
+
+function MonitorDisplay({ station, title, onClose }: { station: Station; title: string; onClose: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const screen = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (screen.current) screen.current.scrollTop = 0;
+    heading.current?.focus({ preventScroll: true });
+  }, [station]);
+  return <section ref={screen} className="monitor-display" aria-labelledby="station-title" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+    <div className="screen-toolbar"><span><i /> Studio monitor</span><button type="button" onClick={onClose}><X size={16} /> 3D view</button></div>
+    <div className="station-panel">
+      <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 ref={heading} tabIndex={-1} id="station-title">{title}</h2></div></div>
+      <StationContent station={station} />
+    </div>
+  </section>;
 }
 
 function StationContent({ station }: { station: Station }) {
@@ -45,19 +61,11 @@ function StationContent({ station }: { station: Station }) {
 export function App() {
   const [station, setStation] = useState<Station | null>(null);
   const [resetKey, setResetKey] = useState(0);
-  const screenHeading = useRef<HTMLHeadingElement>(null);
-  const screen = useRef<HTMLElement>(null);
   const dock = useRef<HTMLElement>(null);
   const previousStation = useRef<Station | null>(null);
 
   useEffect(() => {
-    if (station) {
-      if (screen.current) {
-        screen.current.scrollTop = 0;
-        if (window.matchMedia('(max-width: 760px)').matches) screen.current.scrollIntoView({ block: 'nearest' });
-      }
-      screenHeading.current?.focus({ preventScroll: true });
-    } else if (previousStation.current) {
+    if (!station && previousStation.current) {
       dock.current?.querySelector<HTMLButtonElement>(`[data-station="${previousStation.current}"]`)?.focus();
     }
     previousStation.current = station;
@@ -65,15 +73,13 @@ export function App() {
 
   function openStation(next: Station) {
     if (next === station) {
-      screen.current?.scrollTo({ top: 0 });
-      screenHeading.current?.focus({ preventScroll: true });
-      if (window.matchMedia('(max-width: 760px)').matches) screen.current?.scrollIntoView({ block: 'nearest' });
       return;
     }
     setStation(next);
   }
 
   const selected = stations.find(item => item.id === station);
+  const display = selected && <MonitorDisplay station={selected.id} title={selected.title} onClose={() => setStation(null)} />;
 
   return <main className="studio-app">
     <header className="studio-header">
@@ -88,19 +94,14 @@ export function App() {
         <p className="studio-description">Explore my workspace in 3D. Select an object or use the controls below to discover my projects, background, and skills.</p>
         <blockquote>“Focus &amp; Faith” <cite>— Dveej Kotiya</cite></blockquote>
       </div>
-      <div className="studio-canvas" hidden={!!station}>
-        <SceneBoundary><Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} active={!station} /></Suspense></SceneBoundary>
+      <div className="studio-canvas">
+        <SceneBoundary fallback={display ? <div className="monitor-fallback">{display}</div> : <div className="scene-fallback"><CircleHelp size={34} /><h2>3D view unavailable</h2><p>Use the portfolio buttons below to explore.</p></div>}>
+          <Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} station={station} display={display} /></Suspense>
+        </SceneBoundary>
       </div>
-      {selected && <section ref={screen} className="studio-screen" aria-labelledby="station-title">
-        <div className="screen-toolbar"><span><i /> Studio display</span>
-          <button type="button" onClick={() => setStation(null)}><X size={16} /> 3D view</button>
-        </div>
-        <div className="station-panel">
-          <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 ref={screenHeading} tabIndex={-1} id="station-title">{selected.title}</h2></div></div>
-          <StationContent station={selected.id} />
-        </div>
-      </section>}
-      {!station && <div className="scene-tools">
+      {station ? <div className="scene-tools">
+        <button className="return-studio" type="button" onClick={() => setStation(null)}><RotateCcw size={16} /> Return to 3D view</button>
+      </div> : <div className="scene-tools">
         <span><MousePointer2 size={15} /> Drag to rotate · Scroll to zoom</span>
         <button type="button" onClick={() => setResetKey(key => key + 1)} aria-label="Reset camera view" title="Reset camera view"><RotateCcw size={17} /></button>
       </div>}

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, RoundedBox } from '@react-three/drei';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 
@@ -79,7 +79,7 @@ function ScreenTexture() {
   return texture;
 }
 
-function Monitor({ onSelect }: { onSelect: () => void }) {
+function Monitor({ onSelect, display }: { onSelect: () => void; display: ReactNode }) {
   const texture = ScreenTexture();
   return <group onClick={event => { event.stopPropagation(); onSelect(); }}>
     <Box at={[0, 1.11, -.38]} size={[.8, .05, .43]} color="#282c36" metal={.7} />
@@ -89,6 +89,9 @@ function Monitor({ onSelect }: { onSelect: () => void }) {
       <planeGeometry args={[1.76, .94]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
+    {display && <Html transform distanceFactor={1} position={[0, 1.95, -.36]} pointerEvents="auto">
+      <div className="monitor-surface">{display}</div>
+    </Html>}
     <Box at={[.79, 1.445, -.36]} size={[.045, .012, .012]} color="#78eaff" glow="#38bfe5" />
   </group>;
 }
@@ -136,7 +139,7 @@ function Chair({ onSelect }: { onSelect: () => void }) {
   </group>;
 }
 
-function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
+function Studio({ onSelect, display }: { onSelect: (station: Station) => void; display: ReactNode }) {
   const ring = useRef<THREE.Mesh>(null);
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   useFrame((_, delta) => { if (ring.current && !reducedMotion) ring.current.rotation.z += delta * .12; });
@@ -154,7 +157,7 @@ function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
       <Box at={[x, .49, 0]} size={[.13, .9, 1.03]} color="#292b34" metal={.7} />
       <Box at={[x, .08, 0]} size={[.32, .09, 1.13]} color="#33343c" metal={.7} />
     </group>)}
-    <Monitor onSelect={() => onSelect('projects')} />
+    <Monitor onSelect={() => onSelect('projects')} display={display} />
     <Speaker x={-1.27} /><Speaker x={1.27} />
     <group onClick={event => { event.stopPropagation(); onSelect('skills'); }}><Keyboard /></group>
     <group position={[1.04, 1.12, .34]} onClick={event => { event.stopPropagation(); onSelect('skills'); }}>
@@ -170,15 +173,35 @@ function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
   </>;
 }
 
-function CameraControls({ resetKey }: { resetKey: number }) {
+function CameraControls({ resetKey, focused }: { resetKey: number; focused: boolean }) {
   const controls = useRef<OrbitControlsType>(null);
-  useEffect(() => { if (resetKey > 0) controls.current?.reset(); }, [resetKey]);
-  return <OrbitControls ref={controls} makeDefault target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
+  const saved = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const { camera, size } = useThree();
+  useEffect(() => { if (resetKey > 0 && !focused) controls.current?.reset(); }, [resetKey, focused]);
+  useEffect(() => {
+    const control = controls.current;
+    if (!control) return;
+    if (focused) {
+      if (!saved.current) saved.current = { position: camera.position.clone(), target: control.target.clone() };
+      const aspect = Math.max(size.width, 1) / Math.max(size.height, 1);
+      const halfFov = Math.tan(39 * Math.PI / 360);
+      const distance = Math.max(.94 / (2 * halfFov), 1.76 / (2 * halfFov * aspect)) * 1.16;
+      control.target.set(0, 1.95, -.36);
+      camera.position.set(0, 1.95, -.36 + distance);
+      camera.lookAt(control.target);
+    } else if (saved.current) {
+      camera.position.copy(saved.current.position);
+      control.target.copy(saved.current.target);
+      saved.current = null;
+      control.update();
+    }
+  }, [camera, focused, size.width, size.height]);
+  return <OrbitControls ref={controls} makeDefault enabled={!focused} target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
 }
 
-export function StudioScene({ onSelect, resetKey, active }: { onSelect: (station: Station) => void; resetKey: number; active: boolean }) {
-  return <Canvas shadows frameloop={active ? 'always' : 'never'} dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
-    <Studio onSelect={onSelect} />
-    <CameraControls resetKey={resetKey} />
+export function StudioScene({ onSelect, resetKey, station, display }: { onSelect: (station: Station) => void; resetKey: number; station: Station | null; display: ReactNode }) {
+  return <Canvas shadows dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
+    <Studio onSelect={onSelect} display={display} />
+    <CameraControls resetKey={resetKey} focused={!!station} />
   </Canvas>;
 }
