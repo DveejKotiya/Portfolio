@@ -4,7 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { ZoneId } from '../../data/portfolio';
-import { FRAME_CAMERA_FRAMINGS, ZONE_CAMERA_FRAMINGS } from '../../three/roomLayout';
+import { DIORAMA_DEPTH, DIORAMA_HEIGHT, DIORAMA_WIDTH, FRAME_CAMERA_FRAMINGS, ZONE_CAMERA_FRAMINGS } from '../../three/roomLayout';
 import type { FrameFocusId } from './InteractiveGroup';
 
 interface RoomCameraControllerProps {
@@ -77,6 +77,8 @@ export function RoomCameraController({
 
   const forwardVec = useRef(new THREE.Vector3());
   const rightVec = useRef(new THREE.Vector3());
+  const orbitDirection = useRef(new THREE.Vector3());
+  const boundedTarget = useRef(new THREE.Vector3());
 
   useFrame((_, rawDelta) => {
     const controls = controlsRef.current;
@@ -130,6 +132,32 @@ export function RoomCameraController({
       }
     }
 
+    // Keep both the orbit pivot and camera inside the room at every azimuth.
+    const minX = -DIORAMA_WIDTH / 2 + 0.12;
+    const maxX = DIORAMA_WIDTH / 2 - 0.12;
+    const minZ = -DIORAMA_DEPTH / 2 + 0.12;
+    const maxZ = DIORAMA_DEPTH / 2 - 0.12;
+    const minY = 0.12;
+    const maxY = DIORAMA_HEIGHT - 0.12;
+    boundedTarget.current.copy(controls.target);
+    boundedTarget.current.x = THREE.MathUtils.clamp(boundedTarget.current.x, minX, maxX);
+    boundedTarget.current.y = THREE.MathUtils.clamp(boundedTarget.current.y, minY, maxY);
+    boundedTarget.current.z = THREE.MathUtils.clamp(boundedTarget.current.z, minZ, maxZ);
+    camera.position.add(orbitDirection.current.copy(boundedTarget.current).sub(controls.target));
+    controls.target.copy(boundedTarget.current);
+
+    const direction = orbitDirection.current.copy(camera.position).sub(controls.target).normalize();
+    let limit = 15.5;
+    if (direction.x > 0.0001) limit = Math.min(limit, (maxX - controls.target.x) / direction.x);
+    if (direction.x < -0.0001) limit = Math.min(limit, (minX - controls.target.x) / direction.x);
+    if (direction.y > 0.0001) limit = Math.min(limit, (maxY - controls.target.y) / direction.y);
+    if (direction.y < -0.0001) limit = Math.min(limit, (minY - controls.target.y) / direction.y);
+    if (direction.z > 0.0001) limit = Math.min(limit, (maxZ - controls.target.z) / direction.z);
+    if (direction.z < -0.0001) limit = Math.min(limit, (minZ - controls.target.z) / direction.z);
+    const preferredMin = focusedFrame ? 0.85 : activeZone === 'ai' ? 0.42
+      : activeZone === 'projects' || activeZone === 'skills' || activeZone === 'arcade' ? 0.72 : 1.9;
+    controls.maxDistance = Math.max(0.05, limit);
+    controls.minDistance = Math.min(preferredMin, controls.maxDistance * 0.9);
     controls.update();
   });
 

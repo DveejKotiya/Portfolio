@@ -17,7 +17,6 @@ import {
   createWallPlasterPBR,
   createWoodFloorPBR,
 } from '../../three/textures';
-import { FLOOR_EXTENSION_FRAGMENT, FLOOR_EXTENSION_VERTEX } from '../../three/shaders';
 import { RoomTheme } from '../../data/themes';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
 
@@ -44,7 +43,6 @@ const NANOLEAF_HEXES = [
 
 export function RoomShell({
   theme,
-  lampOn,
   arcReactorBoost,
   hoveredTarget,
   onHoverChange,
@@ -95,30 +93,10 @@ export function RoomShell({
   useEffect(() => () => mindsetPosterTex.dispose(), [mindsetPosterTex]);
   useEffect(() => () => focusFaithPosterTex.dispose(), [focusFaithPosterTex]);
 
-  const floorShaderRef = useRef<THREE.ShaderMaterial>(null);
   const hexMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const arcRingRef = useRef<THREE.Group>(null);
-  const floorUniforms = useMemo(
-    () => ({
-      uInnerColor: { value: new THREE.Color(theme.floorInner) },
-      uOuterColor: { value: new THREE.Color(theme.floorOuter) },
-      uAccentColor: { value: new THREE.Color(theme.rgbSecondary) },
-      uWarmColor: { value: new THREE.Color(theme.lampColor) },
-      uGlowStrength: { value: 1.0 },
-    }),
-    []
-  );
-
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (floorShaderRef.current) {
-      floorShaderRef.current.uniforms.uInnerColor.value.lerp(new THREE.Color(theme.floorInner), 0.08);
-      floorShaderRef.current.uniforms.uOuterColor.value.lerp(new THREE.Color(theme.floorOuter), 0.08);
-      floorShaderRef.current.uniforms.uAccentColor.value.lerp(new THREE.Color(theme.rgbSecondary), 0.08);
-      floorShaderRef.current.uniforms.uWarmColor.value.lerp(new THREE.Color(theme.lampColor), 0.08);
-      floorShaderRef.current.uniforms.uGlowStrength.value = lampOn ? 1.2 : 0.65;
-    }
-
     // Subtle Nanoleaf RGB breathing wave
     hexMatRefs.current.forEach((mat, i) => {
       if (!mat) return;
@@ -147,17 +125,6 @@ export function RoomShell({
 
   return (
     <group>
-      {/* GLSL Atmospheric Floor Extension */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SLAB_THICKNESS - 0.005, 0]}>
-        <planeGeometry args={[80, 80]} />
-        <shaderMaterial
-          ref={floorShaderRef}
-          vertexShader={FLOOR_EXTENSION_VERTEX}
-          fragmentShader={FLOOR_EXTENSION_FRAGMENT}
-          uniforms={floorUniforms}
-        />
-      </mesh>
-
       {/* Architectural Cutaway Floor Slab with subtle RGB underglow rim */}
       <mesh position={[0, -SLAB_THICKNESS / 2, 0]} receiveShadow>
         <boxGeometry args={[DIORAMA_WIDTH + wallThickness, SLAB_THICKNESS, DIORAMA_DEPTH + wallThickness]} />
@@ -232,6 +199,20 @@ export function RoomShell({
           roughnessMap={wallPBR.roughnessMap}
           roughness={0.86}
         />
+      </mesh>
+
+      {/* Enclose the room so every viewing angle stays indoors. */}
+      <mesh position={[0, DIORAMA_HEIGHT / 2, DIORAMA_DEPTH / 2 + wallThickness / 2]} receiveShadow>
+        <boxGeometry args={[DIORAMA_WIDTH + wallThickness, DIORAMA_HEIGHT, wallThickness]} />
+        <meshStandardMaterial map={wallPBR.map} bumpMap={wallPBR.bumpMap} bumpScale={0.009} roughness={0.86} />
+      </mesh>
+      <mesh position={[DIORAMA_WIDTH / 2 + wallThickness / 2, DIORAMA_HEIGHT / 2, 0]} receiveShadow>
+        <boxGeometry args={[wallThickness, DIORAMA_HEIGHT, DIORAMA_DEPTH]} />
+        <meshStandardMaterial map={wallPBR.map} bumpMap={wallPBR.bumpMap} bumpScale={0.009} roughness={0.86} />
+      </mesh>
+      <mesh position={[0, DIORAMA_HEIGHT + wallThickness / 2, 0]} receiveShadow>
+        <boxGeometry args={[DIORAMA_WIDTH, wallThickness, DIORAMA_DEPTH]} />
+        <meshStandardMaterial color="#181923" roughness={0.92} />
       </mesh>
 
       {/* Baseboards & Top Trim */}

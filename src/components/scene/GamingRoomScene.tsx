@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { GitHubStatsSnapshot, MusicTrack, ZoneId } from '../../data/portfolio';
 import { ChatMessage } from '../../data/jarvisChat';
 import { RoomTheme } from '../../data/themes';
-import { createHoloGlowTexture } from '../../three/textures';
 import { RoomShell } from './RoomShell';
 import { DeskSetup } from './DeskSetup';
 import { InteractiveStations } from './InteractiveStations';
@@ -40,58 +38,6 @@ interface GamingRoomSceneProps {
   onActivate: (target: InteractiveTarget) => void;
 }
 
-function AmbientDust({ primary, secondary }: { primary: string; secondary: string }) {
-  const pointsRef = useRef<THREE.Points>(null);
-  const glowTex = useMemo(() => createHoloGlowTexture(), []);
-
-  useEffect(() => () => glowTex.dispose(), [glowTex]);
-
-  const { positions, colors } = useMemo(() => {
-    const count = 140;
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    const c1 = new THREE.Color(primary);
-    const c2 = new THREE.Color(secondary);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = ((i * 37) % 64) / 10 - 3.2;
-      pos[i * 3 + 1] = 0.25 + ((i * 53) % 25) / 10;
-      pos[i * 3 + 2] = ((i * 71) % 58) / 10 - 2.9;
-      const mix = i % 3 === 0 ? c1 : c2;
-      col[i * 3] = mix.r;
-      col[i * 3 + 1] = mix.g;
-      col[i * 3 + 2] = mix.b;
-    }
-    return { positions: pos, colors: col };
-  }, [primary, secondary]);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y = t * 0.03;
-      pointsRef.current.position.y = Math.sin(t * 0.55) * 0.045;
-      pointsRef.current.position.x = Math.cos(t * 0.35) * 0.03;
-    }
-  });
-
-  return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        map={glowTex}
-        size={0.045}
-        vertexColors
-        transparent
-        opacity={0.52}
-        blending={THREE.AdditiveBlending}
-        sizeAttenuation
-        depthWrite={false}
-      />
-    </points>
-  );
-}
 
 export function GamingRoomScene({
   theme,
@@ -124,7 +70,7 @@ export function GamingRoomScene({
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ fov: 38, near: 0.1, far: 60, position: [7.6, 5.1, 7.6] }}
+      camera={{ fov: 55, near: 0.08, far: 25, position: [2.3, 2.05, 2.45] }}
       gl={{
         antialias: true,
         toneMapping: THREE.ACESFilmicToneMapping,
@@ -132,8 +78,7 @@ export function GamingRoomScene({
       }}
       className="room-canvas"
     >
-      <color attach="background" args={[theme.floorOuter]} />
-      <fog attach="fog" args={[theme.floorOuter, 12, 28]} />
+      <color attach="background" args={["#181923"]} />
 
       {/* Local Procedural Studio Reflections (zero external HDR fetches) */}
       <Environment resolution={128} frames={1}>
@@ -244,8 +189,6 @@ export function GamingRoomScene({
         resolution={512}
         color="#030308"
       />
-
-      <AmbientDust primary={theme.lampColor} secondary={theme.rgbSecondary} />
 
       <RoomCameraController
         activeZone={activeZone}

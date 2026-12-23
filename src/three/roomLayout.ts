@@ -6,9 +6,7 @@ export interface CameraFraming {
   target: [number, number, number];
 }
 
-// Cutaway Isometric Dveej Workshop Dimensions
-// Standing walls: Back Wall (Z = -3.2) and Left Wall (X = -3.4)
-// Open cutaway sides: Front (+Z) and Right (+X)
+// Interior dimensions of the interactive room.
 export const DIORAMA_WIDTH = 6.8;
 export const DIORAMA_DEPTH = 6.4;
 export const DIORAMA_HEIGHT = 3.15;
@@ -16,8 +14,8 @@ export const SLAB_THICKNESS = 0.22;
 
 export const ZONE_CAMERA_FRAMINGS: Record<ZoneId, CameraFraming> = {
   overview: {
-    position: [7.5, 5.0, 7.5],
-    target: [-0.25, 1.0, -0.25],
+    position: [2.3, 2.05, 2.45],
+    target: [-0.25, 1.3, -0.25],
   },
   projects: {
     position: [-1.25, 1.17, -1.74],
