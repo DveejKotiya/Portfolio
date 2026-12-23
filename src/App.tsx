@@ -25,25 +25,18 @@ class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   }
 }
 
-function MonitorDisplay({ station, title, onClose, onSelect }: { station: Station; title: string; onClose: () => void; onSelect: (station: Station) => void }) {
+function MonitorDisplay({ station, title, onClose }: { station: Station; title: string; onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLElement>(null);
   useEffect(() => {
     if (screen.current) screen.current.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
   }, [station]);
-  return <section className="monitor-frame" aria-label="Studio monitor">
-    <div className="monitor-display">
-      <div className="screen-toolbar"><span><i /> Studio monitor</span><button type="button" onClick={onClose}><X size={16} /> 3D view</button></div>
-      <nav className="monitor-nav" aria-label="Monitor sections">
-        {stations.map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={station === id} onClick={() => onSelect(id)}><Icon size={17} /> {title}</button>)}
-      </nav>
-      <div ref={screen} className="monitor-content" tabIndex={0} aria-labelledby="station-title">
-        <div className="station-panel">
+  return <section ref={screen} className="monitor-display" aria-labelledby="station-title" onPointerDown={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+    <div className="screen-toolbar"><span><i /> Studio monitor</span><button type="button" onClick={onClose}><X size={16} /> 3D view</button></div>
+    <div className="station-panel">
       <div className="panel-header"><div><p className="studio-kicker"><span /> Studio station</p><h2 ref={heading} tabIndex={-1} id="station-title">{title}</h2></div></div>
       <StationContent station={station} />
-        </div>
-      </div>
     </div>
   </section>;
 }
@@ -86,23 +79,24 @@ export function App() {
   }
 
   const selected = stations.find(item => item.id === station);
-  return <main className={`studio-app${station ? ' monitor-open' : ''}`}>
-    {selected && <MonitorDisplay station={selected.id} title={selected.title} onClose={() => setStation(null)} onSelect={openStation} />}
+  const display = selected && <MonitorDisplay station={selected.id} title={selected.title} onClose={() => setStation(null)} />;
+
+  return <main className="studio-app">
     <header className="studio-header">
       <a className="studio-brand" href="#studio" aria-label="Dveej Kotiya studio"><span>DK</span><strong>Dveej Kotiya</strong></a>
-      <div className="studio-online"><i /> Studio online</div>
+      <div className="studio-online"><i /> Avengers lab online</div>
     </header>
 
     <section id="studio" className="studio-stage" aria-label="Interactive 3D portfolio studio">
       <div className="studio-intro">
-        <p className="studio-kicker"><span /> Interactive portfolio</p>
-        <h1>Enter the<br /><em>studio.</em></h1>
-        <p className="studio-description">Explore my workspace in 3D. Select an object or use the controls below to discover my projects, background, and skills.</p>
+        <p className="studio-kicker"><span /> Avengers inspired portfolio</p>
+        <h1>Avengers<br /><em>lab.</em></h1>
+        <p className="studio-description">Explore my 3D command studio. Select an object or use the controls below to discover my projects, background, and skills.</p>
         <blockquote>“Focus &amp; Faith” <cite>— Dveej Kotiya</cite></blockquote>
       </div>
       <div className="studio-canvas">
-        <SceneBoundary fallback={<div className="scene-fallback"><CircleHelp size={34} /><h2>3D view unavailable</h2><p>Use the portfolio buttons below to explore.</p></div>}>
-          <Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} active={!station} /></Suspense>
+        <SceneBoundary fallback={display ? <div className="monitor-fallback">{display}</div> : <div className="scene-fallback"><CircleHelp size={34} /><h2>3D view unavailable</h2><p>Use the portfolio buttons below to explore.</p></div>}>
+          <Suspense fallback={<div className="scene-fallback" role="status">Loading 3D studio…</div>}><StudioScene onSelect={openStation} resetKey={resetKey} station={station} display={display} /></Suspense>
         </SceneBoundary>
       </div>
       {station ? <div className="scene-tools">

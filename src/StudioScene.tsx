@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, RoundedBox } from '@react-three/drei';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 
@@ -79,7 +79,7 @@ function ScreenTexture() {
   return texture;
 }
 
-function Monitor({ onSelect }: { onSelect: () => void }) {
+function Monitor({ onSelect, display }: { onSelect: () => void; display: ReactNode }) {
   const texture = ScreenTexture();
   return <group onClick={event => { event.stopPropagation(); onSelect(); }}>
     <Box at={[0, 1.11, -.38]} size={[.8, .05, .43]} color="#282c36" metal={.7} />
@@ -89,6 +89,9 @@ function Monitor({ onSelect }: { onSelect: () => void }) {
       <planeGeometry args={[1.76, .94]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
+    {display && <Html transform distanceFactor={1} position={[0, 1.95, -.36]} pointerEvents="auto">
+      <div className="monitor-surface">{display}</div>
+    </Html>}
     <Box at={[.79, 1.445, -.36]} size={[.045, .012, .012]} color="#78eaff" glow="#38bfe5" />
   </group>;
 }
@@ -136,25 +139,54 @@ function Chair({ onSelect }: { onSelect: () => void }) {
   </group>;
 }
 
-function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
-  const ring = useRef<THREE.Mesh>(null);
+function AvengersHologram({ onSelect }: { onSelect: () => void }) {
+  const ring = useRef<THREE.Group>(null);
+  const emblem = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-.4, -.46); shape.lineTo(-.12, .48); shape.lineTo(.12, .48);
+    shape.lineTo(.4, -.46); shape.lineTo(.19, -.46); shape.lineTo(.11, -.17);
+    shape.lineTo(-.12, -.17); shape.lineTo(-.2, -.46); shape.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-.07, .02); hole.lineTo(.06, .02); hole.lineTo(0, .27); hole.closePath();
+    shape.holes.push(hole);
+    return shape;
+  }, []);
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   useFrame((_, delta) => { if (ring.current && !reducedMotion) ring.current.rotation.z += delta * .12; });
+  return <group position={[-2.15, .05, -.9]} onClick={event => { event.stopPropagation(); onSelect(); }}>
+    <mesh position={[0, .11, 0]} castShadow><cylinderGeometry args={[.3, .34, .2, 32]} /><meshStandardMaterial color="#36313a" metalness={.7} /></mesh>
+    <mesh position={[0, .22, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[.23, .018, 8, 40]} /><meshStandardMaterial color="#8ceaff" emissive="#39a8cc" emissiveIntensity={1.5} /></mesh>
+    <group position={[0, 1.38, 0]} rotation={[0, .5, 0]}>
+      <group ref={ring}>
+        {[.51, .56].map(radius => <mesh key={radius}><torusGeometry args={[radius, .009, 8, 64]} /><meshStandardMaterial color="#69d7ff" emissive="#2189c5" emissiveIntensity={1.7} /></mesh>)}
+        {Array.from({ length: 24 }, (_, i) => <group key={i} rotation={[0, 0, i * Math.PI / 12]}>
+          <mesh position={[0, .54, 0]}><boxGeometry args={[.012, i % 3 === 0 ? .06 : .025, .015]} /><meshStandardMaterial color="#a7ecff" emissive="#3ba5e0" emissiveIntensity={1.2} /></mesh>
+        </group>)}
+      </group>
+      <mesh><extrudeGeometry args={[emblem, { depth: .035, bevelEnabled: true, bevelSize: .012, bevelThickness: .01, bevelSegments: 2 }]} /><meshStandardMaterial color="#d1efff" metalness={.65} roughness={.22} emissive="#247bb4" emissiveIntensity={.8} /></mesh>
+      <mesh position={[.18, -.12, .04]}><boxGeometry args={[.58, .045, .035]} /><meshStandardMaterial color="#9be9ff" emissive="#248ac0" emissiveIntensity={1} /></mesh>
+    </group>
+  </group>;
+}
+
+function Studio({ onSelect, display }: { onSelect: (station: Station) => void; display: ReactNode }) {
   return <>
     <ambientLight intensity={1.15} />
     <directionalLight position={[4, 8, 5]} intensity={2.1} castShadow shadow-mapSize={[1024, 1024]} />
     <pointLight position={[-2, 2.5, 1]} intensity={18} color="#df5640" distance={7} />
-    <pointLight position={[1, 3, -2]} intensity={24} color="#42bce8" distance={7} />
+    <pointLight position={[1, 3, -2]} intensity={30} color="#42bce8" distance={7} />
     <Box at={[0, -.17, 0]} size={[5.8, .28, 4.8]} color="#24252d" metal={.55} radius={.13} />
     <Box at={[0, -.31, 0]} size={[5.6, .07, 4.6]} color="#823a30" metal={.7} radius={.03} />
-    <gridHelper args={[4.6, 18, '#684333', '#343039']} position={[0, -.022, 0]} />
+    <gridHelper args={[4.6, 18, '#376277', '#303b48']} position={[0, -.022, 0]} />
+    {[-2.32, 2.32].map(z => <Box key={z} at={[0, -.018, z]} size={[5.3, .018, .026]} color="#76d6f4" glow="#2288b5" radius={.008} />)}
+    {[-2.65, 2.65].map(x => <Box key={x} at={[x, -.018, 0]} size={[.026, .018, 4.6]} color="#eab875" glow="#9e5a27" radius={.008} />)}
     <Box at={[0, 1.02, 0]} size={[3.45, .13, 1.34]} color="#623b2c" metal={.25} rough={.38} radius={.07} />
     <Box at={[0, .94, 0]} size={[3.4, .045, 1.3]} color="#ae5537" metal={.65} />
     {[-1.45, 1.45].map(x => <group key={x}>
       <Box at={[x, .49, 0]} size={[.13, .9, 1.03]} color="#292b34" metal={.7} />
       <Box at={[x, .08, 0]} size={[.32, .09, 1.13]} color="#33343c" metal={.7} />
     </group>)}
-    <Monitor onSelect={() => onSelect('projects')} />
+    <Monitor onSelect={() => onSelect('projects')} display={display} />
     <Speaker x={-1.27} /><Speaker x={1.27} />
     <group onClick={event => { event.stopPropagation(); onSelect('skills'); }}><Keyboard /></group>
     <group position={[1.04, 1.12, .34]} onClick={event => { event.stopPropagation(); onSelect('skills'); }}>
@@ -162,23 +194,39 @@ function Studio({ onSelect }: { onSelect: (station: Station) => void }) {
       <Box at={[0, .061, -.035]} size={[.018, .012, .05]} color="#73d9eb" glow="#3b9ebc" />
     </group>
     <Chair onSelect={() => onSelect('about')} />
-    <group position={[-2.15, .05, -.9]} onClick={event => { event.stopPropagation(); onSelect('contact'); }}>
-      <mesh position={[0, .11, 0]} castShadow><cylinderGeometry args={[.25, .29, .2, 32]} /><meshStandardMaterial color="#36313a" metalness={.7} /></mesh>
-      <mesh ref={ring} position={[0, .51, 0]} rotation={[0, .2, 0]}><torusGeometry args={[.25, .018, 10, 48]} /><meshStandardMaterial color="#80dcf2" emissive="#39a8cc" emissiveIntensity={1.5} /></mesh>
-      <mesh position={[0, .51, 0]}><icosahedronGeometry args={[.11, 1]} /><meshStandardMaterial color="#8ce6fc" emissive="#207eac" emissiveIntensity={1} wireframe /></mesh>
-    </group>
+    <AvengersHologram onSelect={() => onSelect('contact')} />
   </>;
 }
 
-function CameraControls({ resetKey }: { resetKey: number }) {
+function CameraControls({ resetKey, focused }: { resetKey: number; focused: boolean }) {
   const controls = useRef<OrbitControlsType>(null);
-  useEffect(() => { if (resetKey > 0) controls.current?.reset(); }, [resetKey]);
-  return <OrbitControls ref={controls} makeDefault target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
+  const saved = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const { camera, size } = useThree();
+  useEffect(() => { if (resetKey > 0 && !focused) controls.current?.reset(); }, [resetKey, focused]);
+  useEffect(() => {
+    const control = controls.current;
+    if (!control) return;
+    if (focused) {
+      if (!saved.current) saved.current = { position: camera.position.clone(), target: control.target.clone() };
+      const aspect = Math.max(size.width, 1) / Math.max(size.height, 1);
+      const halfFov = Math.tan(39 * Math.PI / 360);
+      const distance = Math.max(.94 / (2 * halfFov), 1.76 / (2 * halfFov * aspect)) * 1.16;
+      control.target.set(0, 1.95, -.36);
+      camera.position.set(0, 1.95, -.36 + distance);
+      camera.lookAt(control.target);
+    } else if (saved.current) {
+      camera.position.copy(saved.current.position);
+      control.target.copy(saved.current.target);
+      saved.current = null;
+      control.update();
+    }
+  }, [camera, focused, size.width, size.height]);
+  return <OrbitControls ref={controls} makeDefault enabled={!focused} target={[0, .95, 0]} enableDamping dampingFactor={.08} minDistance={4.2} maxDistance={14} maxPolarAngle={Math.PI / 2.05} />;
 }
 
-export function StudioScene({ onSelect, resetKey, active }: { onSelect: (station: Station) => void; resetKey: number; active: boolean }) {
-  return <Canvas shadows frameloop={active ? 'always' : 'never'} dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
-    <Studio onSelect={onSelect} />
-    <CameraControls resetKey={resetKey} />
+export function StudioScene({ onSelect, resetKey, station, display }: { onSelect: (station: Station) => void; resetKey: number; station: Station | null; display: ReactNode }) {
+  return <Canvas shadows dpr={[1, 1.5]} camera={{ position: [6.3, 4.5, 7.5], fov: 39 }} gl={{ antialias: true, alpha: true }}>
+    <Studio onSelect={onSelect} display={display} />
+    <CameraControls resetKey={resetKey} focused={!!station} />
   </Canvas>;
 }
