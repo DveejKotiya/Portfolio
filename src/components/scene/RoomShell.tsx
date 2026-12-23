@@ -18,6 +18,7 @@ import {
   createWoodFloorPBR,
 } from '../../three/textures';
 import { RoomTheme } from '../../data/themes';
+import { LabArchitecture } from './LabArchitecture';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
 
 interface RoomShellProps {
@@ -214,6 +215,8 @@ export function RoomShell({
         <boxGeometry args={[DIORAMA_WIDTH, wallThickness, DIORAMA_DEPTH]} />
         <meshStandardMaterial color="#181923" roughness={0.92} />
       </mesh>
+
+      <LabArchitecture theme={theme} />
 
       {/* Baseboards & Top Trim */}
       <mesh position={[0, 0.065, backZ + 0.018]} receiveShadow>
