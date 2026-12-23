@@ -1,6 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, CircleHelp, Github, GraduationCap, Mail, Maximize, MousePointer2, RotateCcw, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, Bot, BriefcaseBusiness, CircleHelp, Cpu, Github, GraduationCap, Mail, Maximize, MousePointer2, RotateCcw, UserRound, X } from 'lucide-react';
 import type { Station } from './StudioScene';
+import { AssistantConsole } from './AssistantConsole';
+import { MusicPlayer } from './MusicPlayer';
 
 const StudioScene = lazy(() => import('./StudioScene').then(module => ({ default: module.StudioScene })));
 
@@ -9,6 +11,8 @@ const stations = [
   { id: 'about', title: 'About', icon: UserRound, hint: 'Chair' },
   { id: 'skills', title: 'Skills', icon: GraduationCap, hint: 'Desk' },
   { id: 'contact', title: 'Contact', icon: Mail, hint: 'Hologram' },
+  { id: 'jarvis', title: 'J.A.R.V.I.S.', icon: Bot, hint: 'Assistant' },
+  { id: 'ultron', title: 'Ultron', icon: Cpu, hint: 'Assistant' },
 ] as const;
 
 const projects = [
@@ -42,6 +46,7 @@ function MonitorDisplay({ station, title, onClose }: { station: Station; title: 
 }
 
 function StationContent({ station }: { station: Station }) {
+  if (station === 'jarvis' || station === 'ultron') return <AssistantConsole key={station} mode={station} />;
   if (station === 'projects') return <div className="panel-list">{projects.map(project => <article className="panel-item" key={project.title}>
     <p className="panel-tag">{project.tags}</p><h3>{project.title}</h3><p>{project.description}</p>
     <a href={project.url} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={15} /></a>
@@ -91,7 +96,7 @@ export function App() {
       <div className="studio-intro">
         <p className="studio-kicker"><span /> Avengers inspired portfolio</p>
         <h1>Avengers<br /><em>lab.</em></h1>
-        <p className="studio-description">Explore my 3D command studio. Select an object or use the controls below to discover my projects, background, and skills.</p>
+        <p className="studio-description">Explore my 3D command studio, armor display, music, and AI guides. Select a station to discover my work.</p>
         <blockquote>“Focus &amp; Faith” <cite>— Dveej Kotiya</cite></blockquote>
       </div>
       <div className="studio-canvas">
@@ -107,6 +112,7 @@ export function App() {
       </div>}
     </section>
 
+    <MusicPlayer />
     <nav ref={dock} className="studio-dock" aria-label="Portfolio stations">
       {stations.map(({ id, title, icon: Icon, hint }) => <button key={id} type="button" data-station={id} aria-pressed={station === id} onClick={() => openStation(id)}>
         <Icon size={19} /><span><strong>{title}</strong><small>{hint}</small></span><ArrowUpRight className="dock-arrow" size={14} />

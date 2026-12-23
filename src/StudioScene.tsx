@@ -3,8 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
+import { ArmorDisplay } from './ArmorDisplay';
 
-export type Station = 'projects' | 'about' | 'skills' | 'contact';
+export type Station = 'projects' | 'about' | 'skills' | 'contact' | 'jarvis' | 'ultron';
 
 type BoxProps = {
   at: [number, number, number];
@@ -195,6 +196,7 @@ function Studio({ onSelect, display }: { onSelect: (station: Station) => void; d
     </group>
     <Chair onSelect={() => onSelect('about')} />
     <AvengersHologram onSelect={() => onSelect('contact')} />
+    <ArmorDisplay />
   </>;
 }
 
