@@ -36,6 +36,9 @@ function getHoverLabel(target: InteractiveTarget | null, customization: RoomCust
     if (target.id === 'robotics-screen') {
       return 'MARK-85 Robotics Holo Display — Click to focus screen';
     }
+    if (target.id === 'music-wall') {
+      return 'Wall Audio Monitor — Click to focus song player';
+    }
     return 'Dveej Kotiya Origin Frame — Click to view frame';
   }
   if (target.id === 'toggle-lamp') {

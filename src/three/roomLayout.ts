@@ -65,4 +65,8 @@ export const FRAME_CAMERA_FRAMINGS: Record<FrameFocusId, CameraFraming> = {
     position: [0.98, 1.32, 1.06],
     target: [1.33, 0.99, 0.12],
   },
+  'music-wall': {
+    position: [-2.22, 1.96, -2.42],
+    target: [-3.31, 1.96, -2.42],
+  },
 };

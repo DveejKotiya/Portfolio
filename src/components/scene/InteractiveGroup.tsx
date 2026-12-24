@@ -6,7 +6,8 @@ export type FrameFocusId =
   | 'mindset-frame'
   | 'focus-faith-frame'
   | 'about-frame'
-  | 'robotics-screen';
+  | 'robotics-screen'
+  | 'music-wall';
 
 export type InteractiveTarget =
   | { kind: 'zone'; id: ZoneId }

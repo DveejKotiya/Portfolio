@@ -20,10 +20,13 @@ interface GamingRoomSceneProps {
   autoOrbit: boolean;
   stats: GitHubStatsSnapshot;
   currentTrack: MusicTrack;
+  trackIndex: number;
   isPlayingMusic: boolean;
   musicVolume: number;
   onTogglePlayMusic: () => void;
+  onPrevTrack: () => void;
   onNextTrack: () => void;
+  onSelectTrack: (index: number) => void;
   onMusicVolumeChange: (volume: number) => void;
   activeZone: ZoneId;
   focusedFrame: FrameFocusId | null;
@@ -49,10 +52,13 @@ export function GamingRoomScene({
   autoOrbit,
   stats,
   currentTrack,
+  trackIndex,
   isPlayingMusic,
   musicVolume,
   onTogglePlayMusic,
+  onPrevTrack,
   onNextTrack,
+  onSelectTrack,
   onMusicVolumeChange,
   activeZone,
   focusedFrame,
@@ -134,6 +140,18 @@ export function GamingRoomScene({
         hoveredTarget={hoveredTarget}
         onHoverChange={onHoverChange}
         onActivate={onActivate}
+        currentTrack={currentTrack}
+        trackIndex={trackIndex}
+        isPlayingMusic={isPlayingMusic}
+        musicVolume={musicVolume}
+        isMusicWallFocused={focusedFrame === 'music-wall'}
+        showMusicWallHtml={!focusedFrame || focusedFrame === 'music-wall'}
+        onTogglePlayMusic={onTogglePlayMusic}
+        onPrevTrack={onPrevTrack}
+        onNextTrack={onNextTrack}
+        onSelectTrack={onSelectTrack}
+        onMusicVolumeChange={onMusicVolumeChange}
+        onExitMusicFocus={() => onSelectZone('overview')}
       />
 
       <DeskSetup

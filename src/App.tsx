@@ -97,8 +97,17 @@ export function App() {
     setIsPlayingMusic((p) => !p);
   }, []);
 
+  const handlePrevTrack = useCallback(() => {
+    setTrackIndex((i) => (i - 1 + AMBIENT_PLAYLIST.length) % AMBIENT_PLAYLIST.length);
+  }, []);
+
   const handleNextTrack = useCallback(() => {
     setTrackIndex((i) => (i + 1) % AMBIENT_PLAYLIST.length);
+  }, []);
+
+  const handleSelectTrack = useCallback((idx: number) => {
+    setTrackIndex(idx);
+    setIsPlayingMusic(true);
   }, []);
 
   const handleSendJarvisMessage = useCallback(
@@ -126,7 +135,13 @@ export function App() {
         handleSelectZone(target.id);
       } else if (target.kind === 'frame') {
         setFocusedFrame(target.id);
-        setActiveZone(target.id === 'robotics-screen' ? 'arcade' : 'about');
+        setActiveZone(
+          target.id === 'robotics-screen'
+            ? 'arcade'
+            : target.id === 'music-wall'
+              ? 'overview'
+              : 'about'
+        );
         setFocusNonce((n) => n + 1);
         setCardOpen(false);
       } else if (target.id === 'toggle-lamp') {
@@ -209,10 +224,13 @@ export function App() {
               autoOrbit={customization.autoOrbit}
               stats={stats}
               currentTrack={currentTrack}
+              trackIndex={trackIndex}
               isPlayingMusic={isPlayingMusic}
               musicVolume={musicVolume}
               onTogglePlayMusic={handleTogglePlayMusic}
+              onPrevTrack={handlePrevTrack}
               onNextTrack={handleNextTrack}
+              onSelectTrack={handleSelectTrack}
               onMusicVolumeChange={setMusicVolume}
               activeZone={activeZone}
               focusedFrame={focusedFrame}
