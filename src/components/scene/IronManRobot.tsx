@@ -37,20 +37,20 @@ export function IronManRobotBay({
       bodyRef.current.position.y = 0.14 + Math.sin(t * 1.6) * 0.012;
     }
 
-    // Autonomous helmet sensor scan
+    // Autonomous helmet sensor scan (confident level hero poise)
     if (headRef.current) {
-      headRef.current.rotation.y = Math.sin(t * 0.65) * 0.24;
-      headRef.current.rotation.x = Math.sin(t * 1.1) * 0.04;
+      headRef.current.rotation.y = Math.sin(t * 0.55) * 0.16;
+      headRef.current.rotation.x = -0.03 + Math.sin(t * 1.1) * 0.03;
     }
 
-    // Articulated arm repulsor idle poise
+    // Articulated arm repulsor heroic A-stance poise
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.z = 0.14 + Math.sin(t * 1.4) * 0.03;
-      leftArmRef.current.rotation.x = -0.08 + Math.cos(t * 1.1) * 0.04;
+      leftArmRef.current.rotation.z = -0.16 - Math.sin(t * 1.4) * 0.025;
+      leftArmRef.current.rotation.x = -0.05 + Math.cos(t * 1.1) * 0.03;
     }
     if (rightArmRef.current) {
-      rightArmRef.current.rotation.z = -0.14 - Math.sin(t * 1.4) * 0.03;
-      rightArmRef.current.rotation.x = -0.1 + Math.sin(t * 1.1) * 0.04;
+      rightArmRef.current.rotation.z = 0.16 + Math.sin(t * 1.4) * 0.025;
+      rightArmRef.current.rotation.x = -0.06 + Math.sin(t * 1.1) * 0.03;
     }
 
     // Suit-up gantry scanner ring sweep
@@ -147,14 +147,15 @@ export function IronManRobotBay({
         />
       </group>
 
-      {/* Bay Spotlights */}
+      {/* Bay Spotlights (accentuating crimson clearcoat & brushed gold armor plates) */}
       <pointLight
-        position={[0, 1.3, 0.65]}
+        position={[0, 1.35, 0.72]}
         color={arcColor}
-        intensity={arcReactorBoost ? 1.8 : 0.9}
+        intensity={arcReactorBoost ? 1.85 : 0.95}
         distance={3.2}
       />
-      <pointLight position={[0, 2.0, 0.15]} color="#ffeedd" intensity={1.1} distance={2.8} />
+      <pointLight position={[0.2, 2.0, 0.45]} color="#ffeedd" intensity={1.45} distance={3.0} />
+      <pointLight position={[-0.35, 1.15, 0.6]} color="#fff1dc" intensity={0.85} distance={2.5} />
     </InteractiveGroup>
   );
 }

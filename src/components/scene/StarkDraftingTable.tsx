@@ -239,8 +239,8 @@ export function StarkDraftingTable({
                 />
               </mesh>
               {part.isCore && (
-                <mesh position={[0, 0, 0.1]}>
-                  <circleGeometry args={[0.045, 18]} />
+                <mesh position={[0, 0.01, 0.1]} rotation={[0, 0, -Math.PI / 2]}>
+                  <circleGeometry args={[0.048, 3]} />
                   <meshBasicMaterial color="#ffffff" transparent opacity={0.95} />
                 </mesh>
               )}
