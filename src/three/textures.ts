@@ -975,17 +975,24 @@ export function createSignTexture(signColor = '#38bdf8'): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(1024, 256);
   ctx.clearRect(0, 0, 1024, 256);
 
+  const label = "WELCOME TO DVEEJ'S WORLD";
+  let fontSize = 64;
+  ctx.font = `bold ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+  while (ctx.measureText(label).width > 940 && fontSize > 32) {
+    fontSize -= 2;
+    ctx.font = `bold ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+  }
+
   ctx.shadowColor = signColor;
-  ctx.shadowBlur = 28;
+  ctx.shadowBlur = 26;
   ctx.fillStyle = signColor;
-  ctx.font = 'bold 112px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('DVEEJ', 512, 128);
+  ctx.fillText(label, 512, 128);
 
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('DVEEJ', 512, 128);
+  ctx.fillText(label, 512, 128);
 
   return toTexture(canvas, true);
 }
