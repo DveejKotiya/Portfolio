@@ -155,6 +155,14 @@ export function GamingRoomScene({
         hoveredTarget={hoveredTarget}
         onHoverChange={onHoverChange}
         onActivate={onActivate}
+      />
+
+      <DeskSetup
+        theme={theme}
+        lampOn={lampOn}
+        arcReactorBoost={arcReactorBoost}
+        fanProfile={fanProfile}
+        stats={stats}
         currentTrack={currentTrack}
         trackIndex={trackIndex}
         isPlayingMusic={isPlayingMusic}
@@ -167,20 +175,6 @@ export function GamingRoomScene({
         onSelectTrack={onSelectTrack}
         onMusicVolumeChange={onMusicVolumeChange}
         onExitMusicFocus={() => onSelectZone('overview')}
-      />
-
-      <DeskSetup
-        theme={theme}
-        lampOn={lampOn}
-        arcReactorBoost={arcReactorBoost}
-        fanProfile={fanProfile}
-        stats={stats}
-        currentTrack={currentTrack}
-        isPlayingMusic={isPlayingMusic}
-        musicVolume={musicVolume}
-        onTogglePlayMusic={onTogglePlayMusic}
-        onNextTrack={onNextTrack}
-        onMusicVolumeChange={onMusicVolumeChange}
         activeZone={activeZone}
         selectedProjectIdx={selectedProjectIdx}
         onSelectProject={onSelectProject}

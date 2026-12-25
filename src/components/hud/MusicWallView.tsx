@@ -65,7 +65,7 @@ export function MusicWallView({
         <div className="wall-music-title-group">
           <div className="wall-music-kicker">
             <Radio size={13} />
-            <span>STARK AUDIO CONSOLE // WALL MONITOR</span>
+            <span>STARK AUDIO CONSOLE // MAIN PC MONITOR</span>
             <span className={`wall-music-status-badge ${isPlaying ? 'is-live' : ''}`}>
               {isPlaying ? 'PLAYING' : 'PAUSED'}
             </span>

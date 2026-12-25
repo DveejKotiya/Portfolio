@@ -18,10 +18,8 @@ import {
   createWoodFloorPBR,
 } from '../../three/textures';
 import { RoomTheme } from '../../data/themes';
-import { AMBIENT_PLAYLIST, MusicTrack } from '../../data/portfolio';
 import { LabArchitecture } from './LabArchitecture';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
-import { MusicWallMonitor } from './MusicWallMonitor';
 
 interface RoomShellProps {
   theme: RoomTheme;
@@ -30,18 +28,6 @@ interface RoomShellProps {
   hoveredTarget: InteractiveTarget | null;
   onHoverChange: (target: InteractiveTarget | null) => void;
   onActivate: (target: InteractiveTarget) => void;
-  currentTrack: MusicTrack;
-  trackIndex: number;
-  isPlayingMusic: boolean;
-  musicVolume: number;
-  isMusicWallFocused: boolean;
-  showMusicWallHtml: boolean;
-  onTogglePlayMusic: () => void;
-  onPrevTrack: () => void;
-  onNextTrack: () => void;
-  onSelectTrack: (index: number) => void;
-  onMusicVolumeChange: (volume: number) => void;
-  onExitMusicFocus: () => void;
 }
 
 const SLAT_COUNT = 22;
@@ -62,18 +48,6 @@ export function RoomShell({
   hoveredTarget,
   onHoverChange,
   onActivate,
-  currentTrack,
-  trackIndex,
-  isPlayingMusic,
-  musicVolume,
-  isMusicWallFocused,
-  showMusicWallHtml,
-  onTogglePlayMusic,
-  onPrevTrack,
-  onNextTrack,
-  onSelectTrack,
-  onMusicVolumeChange,
-  onExitMusicFocus,
 }: RoomShellProps) {
   const floorPBR = useMemo(() => createWoodFloorPBR(), []);
   const wallPBR = useMemo(() => createWallPlasterPBR('#15141e'), []);
@@ -488,27 +462,6 @@ export function RoomShell({
           <meshBasicMaterial map={focusFaithPosterTex} />
         </mesh>
       </InteractiveGroup>
-
-      {/* Interactive Wall-Mounted Music Monitor (Left Wall Back Section) */}
-      <MusicWallMonitor
-        theme={theme}
-        tracks={AMBIENT_PLAYLIST}
-        trackIndex={trackIndex}
-        currentTrack={currentTrack}
-        isPlaying={isPlayingMusic}
-        volume={musicVolume}
-        isFocused={isMusicWallFocused}
-        showHtml={showMusicWallHtml}
-        hoveredTarget={hoveredTarget}
-        onHoverChange={onHoverChange}
-        onActivate={onActivate}
-        onTogglePlay={onTogglePlayMusic}
-        onPrevTrack={onPrevTrack}
-        onNextTrack={onNextTrack}
-        onSelectTrack={onSelectTrack}
-        onVolumeChange={onMusicVolumeChange}
-        onExitFocus={onExitMusicFocus}
-      />
     </group>
   );
 }

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { CSSProperties, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { GitHubStatsSnapshot, MusicTrack, ZoneId } from '../../data/portfolio';
+import { AMBIENT_PLAYLIST, GitHubStatsSnapshot, MusicTrack, ZoneId } from '../../data/portfolio';
 import { AiConfig } from '../../data/aiConfig';
 import { ChatMessage } from '../../data/jarvisChat';
 import { RoomTheme } from '../../data/themes';
@@ -14,13 +14,13 @@ import {
   createGitHubWallTexture,
   createChairLeatherPBR,
   createMacBookTexture,
-  createUpperHoloMonitorTexture,
 } from '../../three/textures';
 import { COFFEE_STEAM_FRAGMENT, COFFEE_STEAM_VERTEX } from '../../three/shaders';
 import { InteractiveGroup, InteractiveTarget } from './InteractiveGroup';
 import { DveejBenchRoboticArm } from './IronManRobot';
 import { DveejAIView } from '../hud/DveejAIView';
 import { ProjectsView } from '../hud/ProjectsView';
+import { MusicWallView } from '../hud/MusicWallView';
 import { RealisticKeyboard } from './RealisticKeyboard';
 import { MjolnirDisplay } from './MjolnirDisplay';
 import { HomeAudioSystem } from './HomeAudioSystem';
@@ -32,11 +32,17 @@ interface DeskSetupProps {
   fanProfile: 'silent' | 'gaming' | 'overclock';
   stats: GitHubStatsSnapshot;
   currentTrack: MusicTrack;
+  trackIndex: number;
   isPlayingMusic: boolean;
   musicVolume: number;
+  isMusicWallFocused: boolean;
+  showMusicWallHtml: boolean;
   onTogglePlayMusic: () => void;
+  onPrevTrack: () => void;
   onNextTrack: () => void;
+  onSelectTrack: (index: number) => void;
   onMusicVolumeChange: (volume: number) => void;
+  onExitMusicFocus: () => void;
   activeZone: ZoneId;
   selectedProjectIdx: number;
   onSelectProject: (idx: number) => void;
@@ -81,11 +87,17 @@ export function DeskSetup({
   fanProfile,
   stats,
   currentTrack,
+  trackIndex,
   isPlayingMusic,
   musicVolume,
+  isMusicWallFocused,
+  showMusicWallHtml,
   onTogglePlayMusic,
+  onPrevTrack,
   onNextTrack,
+  onSelectTrack,
   onMusicVolumeChange,
+  onExitMusicFocus,
   activeZone,
   selectedProjectIdx,
   onSelectProject,
@@ -118,10 +130,6 @@ export function DeskSetup({
     () => createCockpitRightTexture(theme.rgbPrimary, theme.rgbSecondary),
     [theme.rgbPrimary, theme.rgbSecondary]
   );
-  const upperHoloTex = useMemo(
-    () => createUpperHoloMonitorTexture(theme.rgbSecondary),
-    [theme.rgbSecondary]
-  );
   const githubTex = useMemo(
     () => createGitHubWallTexture(stats, theme.rgbPrimary, theme.rgbSecondary),
     [stats, theme.rgbPrimary, theme.rgbSecondary]
@@ -145,7 +153,6 @@ export function DeskSetup({
   useEffect(() => () => leftTex.dispose(), [leftTex]);
   useEffect(() => () => centerTex.dispose(), [centerTex]);
   useEffect(() => () => rightTex.dispose(), [rightTex]);
-  useEffect(() => () => upperHoloTex.dispose(), [upperHoloTex]);
   useEffect(() => () => githubTex.dispose(), [githubTex]);
   useEffect(() => () => macTex.dispose(), [macTex]);
 
@@ -396,26 +403,108 @@ export function DeskSetup({
         </group>
       </InteractiveGroup>
 
-      {/* UPPER FLOATING HOLO MONITOR above Left/Center Screen (Image 1 Reference) -> AI ZONE */}
+      {/* DUAL-MOUNT UPPER MONITOR CONNECTED TO MAIN MONITOR PC -> AUDIO PLAYER */}
+      <group position={[-1.48, 0, -2.96]}>
+        {/* Vertical brushed-steel monitor riser pole connecting straight down to desk */}
+        <mesh position={[0, 1.18, -0.025]} castShadow>
+          <cylinderGeometry args={[0.024, 0.028, 0.84, 16]} />
+          <meshStandardMaterial color="#1a1e2a" metalness={0.82} roughness={0.3} />
+        </mesh>
+        {/* Clamp arm mounting monitor chassis to pole */}
+        <mesh position={[0, 1.6, 0.01]} castShadow>
+          <boxGeometry args={[0.14, 0.08, 0.06]} />
+          <meshStandardMaterial color="#161a26" metalness={0.8} roughness={0.32} />
+        </mesh>
+      </group>
+
       <InteractiveGroup
-        target={{ kind: 'zone', id: 'ai' }}
-        position={[-1.48, 1.54, -2.92]}
-        rotation={[0.14, 0.14, 0]}
+        target={{ kind: 'frame', id: 'music-wall' }}
+        position={[-1.48, 1.6, -2.92]}
+        rotation={[0.06, 0.1, 0]}
         onHoverChange={onHoverChange}
         onActivate={onActivate}
       >
-        <mesh castShadow>
-          <boxGeometry args={[0.62, 0.42, 0.03]} />
+        {/* Sleek Monitor Chassis (0.72m x 0.43m) */}
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[0.72, 0.43, 0.032]} />
           <meshStandardMaterial
-            color={aiHovered ? '#2d3245' : '#131520'}
-            metalness={0.6}
-            roughness={0.35}
+            color={isHovered(hoveredTarget, 'frame', 'music-wall') || isMusicWallFocused ? '#2a3144' : '#121520'}
+            metalness={0.68}
+            roughness={0.32}
           />
         </mesh>
-        <mesh position={[0, 0, 0.017]}>
-          <planeGeometry args={[0.57, 0.37]} />
-          <meshBasicMaterial map={upperHoloTex} />
+        {/* Glowing Top & Bottom Rim Trim Bars */}
+        <mesh position={[0, 0.204, 0.018]}>
+          <boxGeometry args={[0.68, 0.005, 0.005]} />
+          <meshStandardMaterial
+            color={currentTrack.accentColor}
+            emissive={currentTrack.accentColor}
+            emissiveIntensity={isMusicWallFocused || isPlayingMusic ? 1.5 : 0.7}
+          />
         </mesh>
+        <mesh position={[0, -0.204, 0.018]}>
+          <boxGeometry args={[0.68, 0.005, 0.005]} />
+          <meshStandardMaterial
+            color={currentTrack.accentColor}
+            emissive={currentTrack.accentColor}
+            emissiveIntensity={isMusicWallFocused || isPlayingMusic ? 1.5 : 0.7}
+          />
+        </mesh>
+        {/* Obsidian Screen Glass Backing */}
+        <mesh position={[0, 0, 0.017]}>
+          <planeGeometry args={[0.68, 0.39]} />
+          <meshStandardMaterial
+            color="#060b16"
+            emissive={currentTrack.accentColor}
+            emissiveIntensity={isPlayingMusic ? 0.08 : 0.02}
+            metalness={0.35}
+            roughness={0.22}
+          />
+        </mesh>
+        <pointLight
+          position={[0, -0.02, 0.2]}
+          color={currentTrack.accentColor}
+          intensity={isPlayingMusic ? 0.65 : 0.28}
+          distance={1.6}
+        />
+        {showMusicWallHtml && (
+          <Html transform distanceFactor={0.347} position={[0, 0, 0.022]} zIndexRange={[22, 0]}>
+            <div
+              className={`wall-music-screen ${isMusicWallFocused ? 'is-focused' : ''} ${
+                isHovered(hoveredTarget, 'frame', 'music-wall') ? 'is-hovered' : ''
+              }`}
+              style={
+                {
+                  '--wall-track-accent': currentTrack.accentColor,
+                  '--wall-track-glow': currentTrack.glowColor,
+                } as CSSProperties
+              }
+              onMouseEnter={() => onHoverChange({ kind: 'frame', id: 'music-wall' })}
+              onMouseLeave={() => onHoverChange(null)}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isMusicWallFocused) {
+                  onActivate({ kind: 'frame', id: 'music-wall' });
+                }
+              }}
+            >
+              <MusicWallView
+                tracks={AMBIENT_PLAYLIST}
+                trackIndex={trackIndex}
+                isPlaying={isPlayingMusic}
+                volume={musicVolume}
+                isFocused={isMusicWallFocused}
+                onTogglePlay={onTogglePlayMusic}
+                onPrevTrack={onPrevTrack}
+                onNextTrack={onNextTrack}
+                onSelectTrack={onSelectTrack}
+                onVolumeChange={onMusicVolumeChange}
+                onExitFocus={onExitMusicFocus}
+              />
+            </div>
+          </Html>
+        )}
       </InteractiveGroup>
 
       {/* LARGE UPPER-RIGHT TELEMETRY WALL SCREEN + TOWER SPEAKERS (Image 1 Reference) -> ACTIVITY ZONE */}
