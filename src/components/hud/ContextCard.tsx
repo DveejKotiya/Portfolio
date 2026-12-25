@@ -7,6 +7,7 @@ import {
   ZONES,
   ZoneId,
 } from '../../data/portfolio';
+import { AiConfig } from '../../data/aiConfig';
 import { ChatMessage } from '../../data/jarvisChat';
 import { RoomTheme } from '../../data/themes';
 import { DveejAIView } from './DveejAIView';
@@ -22,6 +23,12 @@ interface ContextCardProps {
   selectedProjectIdx: number;
   onSelectProject: (idx: number) => void;
   jarvisMessages: ChatMessage[];
+  aiConfig: AiConfig;
+  aiBusy: boolean;
+  memoryCount: number;
+  onChangeAiConfig: (next: AiConfig) => void;
+  onClearJarvisChat: () => void;
+  onMemoryCleared: () => void;
   onSendJarvisMessage: (text: string) => void;
   onClose: () => void;
   onReopen: () => void;
@@ -37,6 +44,12 @@ export function ContextCard({
   selectedProjectIdx,
   onSelectProject,
   jarvisMessages,
+  aiConfig,
+  aiBusy,
+  memoryCount,
+  onChangeAiConfig,
+  onClearJarvisChat,
+  onMemoryCleared,
   onSendJarvisMessage,
   onClose,
   onReopen,
@@ -81,7 +94,7 @@ export function ContextCard({
     <>
       <aside
         id="context-card"
-        className={`context-card ${isOpen ? '' : 'hidden'}`}
+        className={`context-card ${activeZone === 'ai' ? 'context-card-ai' : ''} ${isOpen ? '' : 'hidden'}`}
         aria-label="Zone Details"
         aria-hidden={!isOpen}
       >
@@ -114,6 +127,12 @@ export function ContextCard({
           {activeZone === 'ai' && (
             <DveejAIView
               messages={jarvisMessages}
+              aiConfig={aiConfig}
+              aiBusy={aiBusy}
+              memoryCount={memoryCount}
+              onChangeAiConfig={onChangeAiConfig}
+              onClearChat={onClearJarvisChat}
+              onMemoryCleared={onMemoryCleared}
               onSendMessage={onSendJarvisMessage}
             />
           )}

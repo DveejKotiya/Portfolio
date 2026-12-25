@@ -2434,3 +2434,359 @@ body,
   background: var(--row-accent, #38bdf8);
   color: #06101f;
 }
+
+/* Upgraded J.A.R.V.I.S. Developer AI v5 Console & Rich Markdown Renderer */
+.context-card-ai {
+  width: 492px;
+}
+
+.ai-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ai-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-mem-pill {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.ai-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.ai-icon-btn:hover,
+.ai-icon-btn.is-active {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.18);
+  color: #f8fafc;
+}
+
+.ai-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 11, 22, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+.ai-settings-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.ai-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ai-mode-btn {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-mode-btn.is-selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  color: #f8fafc;
+}
+
+.ai-settings-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.ai-settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-settings-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.ai-settings-fields input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: 0;
+}
+
+.ai-settings-fields input:focus {
+  border-color: #38bdf8;
+}
+
+.ai-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.ai-mem-clear {
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.ai-msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ai-msg-meta .ai-msg-role {
+  margin-bottom: 0;
+}
+
+.ai-msg-time {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #64748b;
+}
+
+.ai-msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-heading {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.ai-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+.ai-inline-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  color: #bae6fd;
+}
+
+.ai-link {
+  color: #38bdf8;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.ai-code-block {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(3, 8, 18, 0.94);
+}
+
+.ai-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.ai-code-lang {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+}
+
+.ai-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.ai-code-block pre {
+  margin: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.48;
+  color: #e2e8f0;
+  user-select: text;
+}
+
+.ai-action-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ai-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: #6ee7b7;
+}
+
+.ai-mic-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ai-mic-btn.is-listening {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.24);
+  color: #fecaca;
+}
+
+.ai-input-row button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* Compact overrides inside the 3D MacBook screen */
+.ai-chat-laptop .ai-icon-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.ai-chat-laptop .ai-heading {
+  font-size: 10px;
+}
+
+.ai-chat-laptop .ai-list {
+  font-size: 9.5px;
+  padding-left: 13px;
+}
+
+.ai-chat-laptop .ai-inline-code {
+  font-size: 8.5px;
+  padding: 0 3px;
+}
+
+.ai-chat-laptop .ai-code-block pre {
+  font-size: 8.5px;
+  padding: 5px 6px;
+}
+
+.ai-chat-laptop .ai-action-pill {
+  font-size: 8px;
+  padding: 1px 5px;
+}
+
+.ai-chat-laptop .ai-settings-panel {
+  padding: 7px 8px;
+  max-height: 155px;
+}
+
+.ai-chat-laptop .ai-settings-fields input {
+  padding: 4px 6px;
+  font-size: 9px;
+}
+
+.ai-chat-laptop .ai-mic-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}

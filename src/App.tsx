@@ -1,9 +1,11 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AMBIENT_PLAYLIST, DOCK_ZONES, ZoneId } from './data/portfolio';
+import { AiConfig, loadAiConfig, loadMemories, saveAiConfig } from './data/aiConfig';
 import {
   ChatMessage,
   INITIAL_JARVIS_MESSAGES,
-  generateJarvisReply,
+  createTimestamp,
+  runJarvisPrompt,
 } from './data/jarvisChat';
 import {
   ROOM_THEMES,
@@ -45,7 +47,44 @@ export function App() {
   const [musicVolume, setMusicVolume] = useState(0.6);
   const [selectedProjectIdx, setSelectedProjectIdx] = useState(0);
   const [jarvisMessages, setJarvisMessages] = useState<ChatMessage[]>(INITIAL_JARVIS_MESSAGES);
+  const [aiConfig, setAiConfig] = useState<AiConfig>(() => loadAiConfig());
+  const [aiBusy, setAiBusy] = useState(false);
+  const [memoryCount, setMemoryCount] = useState<number>(() => loadMemories().length);
   const nextMsgIdRef = useRef(2);
+  const jarvisMessagesRef = useRef<ChatMessage[]>(jarvisMessages);
+  jarvisMessagesRef.current = jarvisMessages;
+
+  const handleChangeAiConfig = useCallback((next: AiConfig) => {
+    setAiConfig(next);
+    saveAiConfig(next);
+    if (!next.voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  const handleClearJarvisChat = useCallback(() => {
+    setJarvisMessages(INITIAL_JARVIS_MESSAGES);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  const speakAiReply = useCallback((text: string) => {
+    if (!aiConfig.voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    const plain = text
+      .replace(/```[\s\S]*?```/g, ' Code snippet ready on screen. ')
+      .replace(/[*_`#>-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 280);
+    if (!plain) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(plain);
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  }, [aiConfig.voiceEnabled]);
 
   const { stats, source: statsSource } = useGitHubStats();
   const baseTheme = ROOM_THEMES[customization.themeId];
@@ -110,22 +149,119 @@ export function App() {
     setIsPlayingMusic(true);
   }, []);
 
+  const handleFocusFrame = useCallback((frame: FrameFocusId) => {
+    setHasInteracted(true);
+    setFocusedFrame(frame);
+    setActiveZone(
+      frame === 'robotics-screen'
+        ? 'arcade'
+        : frame === 'music-wall'
+          ? 'overview'
+          : 'about'
+    );
+    setFocusNonce((n) => n + 1);
+    setCardOpen(false);
+  }, []);
+
   const handleSendJarvisMessage = useCallback(
     (rawText: string) => {
       const clean = rawText.trim();
-      if (!clean) return;
-      const reply = generateJarvisReply(clean, {
-        onSelectZone: handleSelectZone,
-        onToggleLamp: handleToggleLamp,
-        onCycleTheme: handleCycleTheme,
-      });
-      setJarvisMessages((prev) => [
-        ...prev,
-        { id: nextMsgIdRef.current++, role: 'user', text: clean },
-        { id: nextMsgIdRef.current++, role: 'ai', text: reply },
-      ]);
+      if (!clean || aiBusy) return;
+
+      const userMsg: ChatMessage = {
+        id: nextMsgIdRef.current++,
+        role: 'user',
+        text: clean,
+        timestamp: createTimestamp(),
+      };
+      const priorHistory = jarvisMessagesRef.current;
+      setJarvisMessages((prev) => [...prev, userMsg]);
+      setAiBusy(true);
+
+      void runJarvisPrompt(
+        clean,
+        priorHistory,
+        aiConfig,
+        {
+          theme: effectiveTheme,
+          customization,
+          currentTrack,
+          trackIndex,
+          isPlayingMusic,
+          musicVolume,
+          activeZone,
+          stats,
+          statsSource,
+        },
+        {
+          onSelectZone: handleSelectZone,
+          onFocusFrame: handleFocusFrame,
+          onSelectProject: setSelectedProjectIdx,
+          onSetLamp: (on) => setCustomization((prev) => ({ ...prev, lampOn: on })),
+          onToggleLamp: handleToggleLamp,
+          onSetArcBoost: (on) => setCustomization((prev) => ({ ...prev, arcReactorBoost: on })),
+          onToggleArc: handleToggleArc,
+          onSetOrbit: (on) => setCustomization((prev) => ({ ...prev, autoOrbit: on })),
+          onToggleOrbit: handleToggleOrbit,
+          onSetTheme: (themeId) => setCustomization((prev) => ({ ...prev, themeId })),
+          onCycleTheme: handleCycleTheme,
+          onSetCustomAccent: (customAccent) => setCustomization((prev) => ({ ...prev, customAccent })),
+          onSetFanProfile: (fanProfile) => setCustomization((prev) => ({ ...prev, fanProfile })),
+          onSetSuitFormation: (suitFormation) => setCustomization((prev) => ({ ...prev, suitFormation })),
+          onSetMusicPlaying: setIsPlayingMusic,
+          onToggleMusic: handleTogglePlayMusic,
+          onSelectTrack: handleSelectTrack,
+          onPrevTrack: handlePrevTrack,
+          onNextTrack: handleNextTrack,
+          onSetVolume: setMusicVolume,
+          onClearChat: handleClearJarvisChat,
+        }
+      )
+        .then((result) => {
+          setMemoryCount(result.memoryCount);
+          if (result.clearChat) return;
+          setJarvisMessages((prev) => [
+            ...prev,
+            {
+              id: nextMsgIdRef.current++,
+              role: 'ai',
+              text: result.text,
+              timestamp: createTimestamp(),
+              source: result.source,
+              actions: result.actions,
+            },
+          ]);
+          speakAiReply(result.text);
+        })
+        .finally(() => {
+          setAiBusy(false);
+        });
     },
-    [handleCycleTheme, handleSelectZone, handleToggleLamp]
+    [
+      activeZone,
+      aiBusy,
+      aiConfig,
+      currentTrack,
+      customization,
+      effectiveTheme,
+      handleClearJarvisChat,
+      handleCycleTheme,
+      handleFocusFrame,
+      handleNextTrack,
+      handlePrevTrack,
+      handleSelectTrack,
+      handleSelectZone,
+      handleToggleArc,
+      handleToggleLamp,
+      handleToggleOrbit,
+      handleTogglePlayMusic,
+      isPlayingMusic,
+      musicVolume,
+      speakAiReply,
+      stats,
+      statsSource,
+      trackIndex,
+    ]
   );
 
   const handleActivateTarget = useCallback(
@@ -239,7 +375,14 @@ export function App() {
               onSelectProject={setSelectedProjectIdx}
               onSelectZone={handleSelectZone}
               jarvisMessages={jarvisMessages}
+              aiConfig={aiConfig}
+              aiBusy={aiBusy}
+              memoryCount={memoryCount}
+              onChangeAiConfig={handleChangeAiConfig}
+              onClearJarvisChat={handleClearJarvisChat}
+              onMemoryCleared={() => setMemoryCount(0)}
               onSendJarvisMessage={handleSendJarvisMessage}
+              onExpandAi={() => setCardOpen(true)}
               hoveredTarget={hoveredTarget}
               onHoverChange={setHoveredTarget}
               onActivate={handleActivateTarget}
@@ -266,6 +409,12 @@ export function App() {
         selectedProjectIdx={selectedProjectIdx}
         onSelectProject={setSelectedProjectIdx}
         jarvisMessages={jarvisMessages}
+        aiConfig={aiConfig}
+        aiBusy={aiBusy}
+        memoryCount={memoryCount}
+        onChangeAiConfig={handleChangeAiConfig}
+        onClearJarvisChat={handleClearJarvisChat}
+        onMemoryCleared={() => setMemoryCount(0)}
         onSendJarvisMessage={handleSendJarvisMessage}
         onClose={() => setCardOpen(false)}
         onReopen={() => setCardOpen(true)}

@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { GitHubStatsSnapshot, MusicTrack, ZoneId } from '../../data/portfolio';
+import { AiConfig } from '../../data/aiConfig';
 import { ChatMessage } from '../../data/jarvisChat';
 import { RoomTheme } from '../../data/themes';
 import { RoomShell } from './RoomShell';
@@ -35,7 +36,14 @@ interface GamingRoomSceneProps {
   onSelectProject: (idx: number) => void;
   onSelectZone: (zone: ZoneId) => void;
   jarvisMessages: ChatMessage[];
+  aiConfig: AiConfig;
+  aiBusy: boolean;
+  memoryCount: number;
+  onChangeAiConfig: (next: AiConfig) => void;
+  onClearJarvisChat: () => void;
+  onMemoryCleared: () => void;
   onSendJarvisMessage: (text: string) => void;
+  onExpandAi: () => void;
   hoveredTarget: InteractiveTarget | null;
   onHoverChange: (target: InteractiveTarget | null) => void;
   onActivate: (target: InteractiveTarget) => void;
@@ -67,7 +75,14 @@ export function GamingRoomScene({
   onSelectProject,
   onSelectZone,
   jarvisMessages,
+  aiConfig,
+  aiBusy,
+  memoryCount,
+  onChangeAiConfig,
+  onClearJarvisChat,
+  onMemoryCleared,
   onSendJarvisMessage,
+  onExpandAi,
   hoveredTarget,
   onHoverChange,
   onActivate,
@@ -171,7 +186,14 @@ export function GamingRoomScene({
         onSelectProject={onSelectProject}
         onSelectZone={onSelectZone}
         jarvisMessages={jarvisMessages}
+        aiConfig={aiConfig}
+        aiBusy={aiBusy}
+        memoryCount={memoryCount}
+        onChangeAiConfig={onChangeAiConfig}
+        onClearJarvisChat={onClearJarvisChat}
+        onMemoryCleared={onMemoryCleared}
         onSendJarvisMessage={onSendJarvisMessage}
+        onExpandAi={onExpandAi}
         hoveredTarget={hoveredTarget}
         onHoverChange={onHoverChange}
         onActivate={onActivate}

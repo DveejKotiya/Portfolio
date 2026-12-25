@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { GitHubStatsSnapshot, MusicTrack, ZoneId } from '../../data/portfolio';
+import { AiConfig } from '../../data/aiConfig';
 import { ChatMessage } from '../../data/jarvisChat';
 import { RoomTheme } from '../../data/themes';
 import {
@@ -41,7 +42,14 @@ interface DeskSetupProps {
   onSelectProject: (idx: number) => void;
   onSelectZone: (zone: ZoneId) => void;
   jarvisMessages: ChatMessage[];
+  aiConfig: AiConfig;
+  aiBusy: boolean;
+  memoryCount: number;
+  onChangeAiConfig: (next: AiConfig) => void;
+  onClearJarvisChat: () => void;
+  onMemoryCleared: () => void;
   onSendJarvisMessage: (text: string) => void;
+  onExpandAi: () => void;
   hoveredTarget: InteractiveTarget | null;
   onHoverChange: (target: InteractiveTarget | null) => void;
   onActivate: (target: InteractiveTarget) => void;
@@ -83,7 +91,14 @@ export function DeskSetup({
   onSelectProject,
   onSelectZone,
   jarvisMessages,
+  aiConfig,
+  aiBusy,
+  memoryCount,
+  onChangeAiConfig,
+  onClearJarvisChat,
+  onMemoryCleared,
   onSendJarvisMessage,
+  onExpandAi,
   hoveredTarget,
   onHoverChange,
   onActivate,
@@ -541,7 +556,14 @@ export function DeskSetup({
                   <DveejAIView
                     compact
                     messages={jarvisMessages}
+                    aiConfig={aiConfig}
+                    aiBusy={aiBusy}
+                    memoryCount={memoryCount}
+                    onChangeAiConfig={onChangeAiConfig}
+                    onClearChat={onClearJarvisChat}
+                    onMemoryCleared={onMemoryCleared}
                     onSendMessage={onSendJarvisMessage}
+                    onExpandDrawer={onExpandAi}
                   />
                 </div>
               </Html>
