@@ -981,11 +981,11 @@ export function createSignTexture(signColor = '#38bdf8'): THREE.CanvasTexture {
   ctx.font = 'bold 112px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Dveej.dev', 512, 128);
+  ctx.fillText('DVEEJ', 512, 128);
 
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('Dveej.dev', 512, 128);
+  ctx.fillText('DVEEJ', 512, 128);
 
   return toTexture(canvas, true);
 }
